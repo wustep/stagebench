@@ -125,8 +125,8 @@ test('the box home says: no web search, no MCP, no extensions, no updates, every
   assert.equal(`${config}${models}`.includes('vck_'), false)
   assert.equal(HARNESSES.omp.files({ model: MODEL }).some((file) => file.content.includes('defaultThinkingLevel')), false, 'no effort, no thinking level')
   // omp's settings environment, belt and braces for what the files say.
-  assert.deepEqual(HARNESSES.omp.env, { PI_CODING_AGENT_DIR: '/home/candidate/.omp/agent', PI_AUTO_QA: '0', PI_NO_TITLE: '1', OTEL_SDK_DISABLED: 'true', PI_AI_CODEX_CLIENT_VERSION: '0.169.0' })
-  assert.match(fs.readFileSync(path.join(IMAGE_DIR, 'Containerfile'), 'utf8'), /ARG CODEX_VERSION=0\.169\.0\n/, 'the pinned client version is the Codex CLI the image carries')
+  assert.deepEqual(HARNESSES.omp.env, { PI_CODING_AGENT_DIR: '/home/candidate/.omp/agent', PI_AUTO_QA: '0', PI_NO_TITLE: '1', OTEL_SDK_DISABLED: 'true', PI_AI_CODEX_CLIENT_VERSION: '0.177.1' })
+  assert.match(fs.readFileSync(path.join(IMAGE_DIR, 'Containerfile'), 'utf8'), /ARG CODEX_VERSION=0\.177\.1\n/, 'the pinned client version is the Codex CLI the image carries')
   // The model id is allowed only in the harness's own config and command line.
   assert.equal(isHarnessSurface('file:/home/candidate/.omp/agent/config.yml'), true)
   assert.equal(isHarnessSurface('file:/home/candidate/.omp/agent/models.yml'), true)
