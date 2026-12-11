@@ -357,7 +357,7 @@ const omp = {
     // omp's openai-codex provider (unused here) asks registry.npmjs.org for
     // the latest @openai/codex at start-up to claim its client version; a
     // pinned version (the Codex CLI in the candidate image) stops the lookup.
-    PI_AI_CODEX_CLIENT_VERSION: '0.169.0',
+    PI_AI_CODEX_CLIENT_VERSION: '0.177.1',
   },
   transcripts: [OMP_SESSIONS],
   // The gateway refuses any model but the run's, whether or not the operator
