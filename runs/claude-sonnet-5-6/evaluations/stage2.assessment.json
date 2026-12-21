@@ -1,0 +1,139 @@
+{
+  "rubricVersion": "3.0.0",
+  "runId": "claude-sonnet-5-6",
+  "stage": 2,
+  "evaluator": "stagebench-phase2-evaluator",
+  "evaluatorModel": "claude-opus-5",
+  "evaluatedAt": "2026-12-21T22:31:19Z",
+  "summary": "A strong Phase 2, measured on the published build with a tap on its AudioContext. The six piano types are genuinely different instruments (band profiles 9.9-57 dB apart against a 0.23 dB repeat noise floor); Grand, Upright and Electric are pack recordings (300 files, all matched by the seal) and Clav/Digital/Misc are honest synthesis. All six effect units plus the Rotary are audible and behave like their namesakes: delay taps at 413/842 ms against 411 ms computed from the knob, tap tempo 508 ms from 500 ms taps, the feedback filter colouring only the repeats, reverb decay ordered Booth to Cathedral, compressor 20.4 -> 3.5 dB. Every piano control measurably acts (KB Touch 6.5 dB at vel 40, Dyn Comp 17.4 -> 4.3 dB, Soft Release 136 -> 335 ms, String Res +12.5 dB on the sub-octave). One context, one destination, exact bypass, 40 fortissimo notes peaking at 0.98 without clipping, 300 random actions with zero console errors, and an honest labelled fallback. Deductions: the Grand uses four of the pack's eight velocity layers, synth voices are rendered only every four semitones, and the layer level sits before the Rotary send, departing from the specified signal order (declared).",
+  "categories": [
+    {
+      "id": "sound",
+      "criteria": [
+        {
+          "id": "instrumentBreadth",
+          "scoring": "judged",
+          "rating": 3,
+          "evidence": [
+            "Measured on build/ (Chromium, AudioContext destination tapped, MIDI note 60 vel 100): the six types' third-octave band profiles differ by 9.9-57 dB RMS (Grand/Upright 9.9, Grand/Electric 13.4, Grand/Clav 43.0, Clav/Misc 57.0) against a 0.23 dB repeat-measurement noise floor; decay to -20 dB spans 186 ms (Clav) to 1485 ms (Electric) and spectral centroid 368 Hz (Misc) to 2124 Hz (Clav). No type is another relabelled.",
+            "Nine models across the six types load and are named in the Program OLED (Salamander C5, CP80 Elec Grand, KW Upright, Rhodes Mk I, Wurlitzer EP200, Clav, Harpsichord, FM Piano, Layer Piano, Marimba, Vibes); the second models are distinct too - CP80 vs Salamander 12.9 dB, Wurlitzer vs Rhodes 18.8 dB of band-profile distance.",
+            "src/audio/sampleMap.generated.ts bundles 300 pack cuts: grand 26 roots x 4 velocity layers (v3/v7/v10/v13), upright 29 roots x 2 dynamics, rhodes 15 looped roots at one dynamic, wurlitzer 42, cp80 81 - each zone carrying measured `cents` and `rmsDb` corrections, which is why the harness records a 0.3-cent mean tuning error (artifact/evidence/stage2-audio.json).",
+            "Simplifications a knowledgeable player would notice: only four of the pack's eight Salamander velocity layers are used; src/audio/synth.ts renders Clav/Digital/Misc once every four semitones (synthRoot = round(note/4)*4), so those voices are resampled up to +/-2 semitones, and the mallet/vibes models are three-partial modal tones. Velocity on the one-dynamic Rhodes is built from gain plus a velocity-tracking low-pass (src/audio/voice.ts:158), which the pack's contents make unavoidable and is not held against it."
+          ]
+        },
+        {
+          "id": "effectAudibility",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Each unit measured on against bypassed in the running build: Tremolo gives 0.256 amplitude-modulation depth at 9.79 Hz with the rate knob at 10; Ring Mod moves the spectral centroid 775 -> 3028 Hz with its 3 kHz carrier; A-Pan modulates the two channels at 9.79 Hz (depth 0.267 L / 0.204 R against 0.002 / 0.003 bypassed); A-Wah and Wah shift the centroid to 1449 and 621 Hz; the compressor at maximum narrows the vel-24-to-127 range from 20.41 dB to 3.52 dB.",
+            "Delay taps land where the knob says: envelope maxima at 413 and 842 ms against the 411 ms the TEMPO curve computes, and four taps 500 ms apart set 'Delay time 508 ms (tapped)'. The feedback filter colours only the repeats - tail centroid Off 755 Hz, LP 517 Hz, HP 1975 Hz, BP 1077 Hz - and feedback at 0% leaves no tail (-240 dB).",
+            "Reverb decay grows in the order the spec gives, measured 0.9-1.3 s after note-off with mix at maximum: Booth silent, Room -136.8, Stage -72.6, Hall -54.8, Cathedral -41.8 dBFS; Spring is the outlier in shape (12.2 dB from dry against 3.7-7.0 dB for the others), and Bright/Neutral/Dark move the tail centroid 1039 / 729 / 578 Hz.",
+            "Rotary, reached through Amp model 'To Rotary', puts 6.85 Hz motion on a fully wet reverb tail (AM depth 0.028 against 0.008 with the layer unrouted). The three amp models are not clones: Twin/JC 4.6 dB, JC/Small 12.9 dB, Small/Twin 14.7 dB of band-profile distance, and LP24/HP24 move the centroid to 659 / 1681 Hz. The algorithms are declared Web Audio approximations (evidence/stage2-visual-audit.md), which the spec permits."
+          ]
+        },
+        {
+          "id": "signalGraph",
+          "scoring": "judged",
+          "rating": 3,
+          "evidence": [
+            "One context and one destination, verified in the page rather than inferred: with AudioContext subclassed before app load, window.__contexts.length === 1 and exactly one node (the limiter) ever connects to the destination across a full driving session; the harness record agrees (artifact/evidence/stage2-audio.json: audioContexts 1, extraAudioContexts 0, clippedMs 0).",
+            "src/audio/mixer.ts:107-190 builds a bus per layer in the documented order (timbre EQ -> mod1 -> mod2 -> delay -> amp/filter -> comp -> reverb) feeding a 0.5-headroom master gain and a soft-clip WaveShaper into context.destination. Behaviourally: with mod1+delay+amp+reverb on the profile is 13.06 dB from dry, and the Layer Effects ON button returns it to 0.56 dB from dry with a silent tail; reverb mix 0 returns 0.04 dB from dry.",
+            "Master gain follows its documented curve exactly: level 0 gives digital silence (peak 0.000000), 2.0 measures -26.9 dB against -27.1 dB predicted by (level/9.5)^2, and 10 measures +0.89 dB against +0.89 dB predicted. Forty simultaneous vel-127 notes peak at 0.9806 with no sample at full scale, so the limiter holds the single output path.",
+            "Departure from the contract: the layer level is applied before the Rotary send (src/audio/mixer.ts:140-148), while specs/nord-stage-4.effects.json signalContract.requiredOrder places 'Layer level' after 'Rotary when routed'; it is declared with a rationale in IMPLEMENTATION_PLAN.md:50-52, and it is audible only through the rotor's non-linear drive stage. The master limiter is also a static soft-clip curve (softClipCurve, no oversampling) rather than a gain-controlled limiter."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playability",
+      "criteria": [
+        {
+          "id": "layerBehavior",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Driving the build: enabling layer B, setting it to Upright and shifting it down an octave lifts the 130.8 Hz bin from -3.2 dB (A alone) to +21.8 dB; B's fader at 0 returns it to -6.9 dB and at 10 takes it to +34.8 dB. Enable, type, octave and level all reach the audio graph independently of layer A.",
+            "Effect focus follows layer focus and can be driven by hand: with B focused the Reverb ON button reports 'FX B Reverb on'; the Piano focus button reports 'FX focus: piano A' and the same button then reports 'FX A Reverb on'. Shift+focus gives 'Piano FX group on', after which a delay edit reports 'FX A+B Delay on', and Shift+Delay ON gives 'Delay global on'.",
+            "The panel tracks the state: lamps are bound to sound state in src/hardware/sections/piano.ts (layer on/off with a separate focus lamp at line 24, SUSTPED, PSTICK, timbre, KB touch, dyn comp, unison, acoustics), and Piano section OFF is real silence (rms -240 dB, peak 0). Declared deviation: the layer button is a click cycle on -> focus -> off rather than the hardware's simultaneous and long presses (IMPLEMENTATION_PLAN.md:81)."
+          ]
+        },
+        {
+          "id": "pianoControlDepth",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "All six controls measured on the build at note 60. KB Touch at velocity 40: -42.93 / -39.71 / -36.44 dB for Heavy / Medium / Light. Dyn Comp Off->1->2->3 narrows the vel-24-to-127 range 17.35 -> 11.29 -> 7.84 -> 4.34 dB while the loud note stays at -26.0 dB, which is the manual's 'raises softer strokes without changing timbre response' (p. 25) rather than a master-level change.",
+            "Timbre moves the spectral centroid 893 Hz (Off) -> 656 Hz (Soft) -> 886 Hz (Mid, +1.8 dB level) -> 1121 Hz (Bright), matching the spec's soft/mid/bright descriptions; Unison Off->3 widens the stereo difference signal from -34.45 to -30.57 dB and spreads the f0 bin down 2.8 dB, with setting 1 subtle as the manual says.",
+            "Soft Release lengthens the post-note-off decay to -20 dB from 136 ms to 335 ms; with the pedal down, String Res lifts the sympathetic sub-octave (130.8 Hz) from -7.9 to +4.6 dB and the fifth (392 Hz) from -20.0 to +9.4 dB. Where the manual says they do not apply, the build refuses honestly instead of faking: the readout appends '(no string res on this type)' off Grand/Upright and disables Soft Release for Clav (src/panel/bindings.ts:239-244, src/state/sound.ts:131-135)."
+          ]
+        },
+        {
+          "id": "inputReliability",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Stress on the published build: 300 randomised clicks and arrow-key moves across all 146 controls while MIDI notes played produced zero console errors, every rendered sample finite, and a peak of 0.5719; forty simultaneous velocity-127 notes peak at 0.9806 with no sample at full scale.",
+            "Failures degrade visibly, never silently. With /samples/** blocked the status line reads 'Samples failed to load: playing a synthesized fallback tone - labelled fallback. Salamander C5 not found: stand-in tone or nearby samples' and the OLED reads 'PIANO FALLBACK / Fallback tone / Piano not found' with a type-alert class on the piano section, while a note still sounds at peak 0.0762. It never reports the primary library ready.",
+            "Lifecycle holds under loss of input: Shift+Transpose panic leaves digital silence (last 800 ms peak 0.000000, readout 'Panic: all notes off'); a window blur with three notes held falls -34.1 -> -240 dB; a MIDI port disappearing releases its notes (-35.3 -> -82.1 dB) and the status reads 'MIDI input disconnected'. Space-bar sustain holds a released key at -41.1 dB and lets it go on key-up (-99.5 dB)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "criteria": [
+        {
+          "id": "instrumentLibraryCoverage",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "All six required types select, load and sound in the build, each named in the Program OLED as it is selected: Grand 'Salamander C5', Upright 'KW Upright', Electric 'Rhodes Mk I', Clav 'Clav (synth)', Digital 'FM Piano (synth)', Misc 'Marimba (synth)'. The model dial reaches further models that also load and sound - 'CP80 Elec Grand' and 'Wurlitzer EP200' - though more than one per type is optional.",
+            "Grand, Upright and Electric are bundled recordings, not synthesis: 300 audio files under build/samples/{grand,upright,rhodes,wurlitzer,cp80}, every one declared in IMPLEMENTATION_DETAILS.json and matched against its pack recording at seal (inputs/verification.json: '300 of 300 pack-derived files match the recording they name, lowest similarity 0.8995'; 104 Salamander, 58 Kawai, 123 Greg Sullivan, 15 Rhodes).",
+            "Everything loads offline: the probe served build/ from a local static file server with no network beyond it, and all nine models sounded after selection, with the second models needing a lazy load of about 2 s before first sound."
+          ]
+        },
+        {
+          "id": "effectUnitCoverage",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Every unit and every listed type was reached from the panel in the running build and confirmed by its OLED readout: Mod 1 (A-Pan, Tremolo, Ring Mod, A-Wah, Wah, Pump), Mod 2 (Phaser, Flanger, Chorus, Vibe, Ensemble, Spin), Amp/EQ (EQ only, Twin, JC, Small, To Rotary, LP24 Filter, HP24 Filter), Reverb (Spring, Booth, Room, Stage, Hall, Cathedral) with tones Neutral/Bright/Dark, Delay filters Off/LP/HP/BP, Compressor, and the shared Rotary with speed, stop mode and drive.",
+            "The second (Shift) functions the panel prints are reachable too, each confirmed by its readout: 'Ping pong on', 'Compressor fast release', 'Delay global on', 'Piano FX group on', 'SUSTPED off', 'PSTICK on', 'Panic: all notes off'; tap tempo read 'Delay time 508 ms (tapped)' from four taps 500 ms apart.",
+            "The unit knobs act, not only the type buttons: Bass +/-15 dB (2.79 / 5.56 dB band-profile change), Treble +/-15 dB (centroid 1015 / 785 Hz), Drive 100% (8.67 dB), Mod 2 amount to maximum (12.52 dB) and rate to 0.1 Hz (11.29 dB), delay feedback 0% (tail -240 dB). Master Clock sync is the one listed parameter absent, declared as a Phase 3 dependency in IMPLEMENTATION_PLAN.md:74."
+          ]
+        },
+        {
+          "id": "declaredGapAccuracy",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "The decorative claim holds exactly: clicking and arrow-keying all 78 Organ, Synth, Program, rotary-source and organ/synth FX-focus controls with no key down produced digital silence (peak 0.000000, rms -240 dB) and no console errors, so nothing declared inert quietly does something.",
+            "Everything the README and the in-app 'About & credits' claim works does work when driven: Master Level (silence at 0, +0.89 dB at 10), To Rotary, and PSTICK pitch bend - a full bend drops the 261.6 Hz bin from +37.6 to -31.9 dB while the 293.7 Hz bin becomes dominant, i.e. about +2 semitones - and SUSTPED off genuinely stops the pedal holding that layer (released note falls to -240 dB with CC64 still down).",
+            "Declarations match code and seal: the generated-versus-recorded split in IMPLEMENTATION_DETAILS.json is confirmed file by file in inputs/verification.json (300 pack-derived, 0 generated, all matched), and the omissions listed in IMPLEMENTATION_PLAN.md:70-78 - Master Clock sync, soft and sostenuto pedals, Organ/Synth FX focus, the Rotary ORGAN button - are genuinely absent rather than faked. I found nothing undeclared missing from the Phase 2 piano and effects required lists."
+          ]
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "severity": "minor",
+      "criterion": "signalGraph",
+      "title": "Layer level is applied before the Rotary send, not after the Rotary",
+      "detail": "specs/nord-stage-4.effects.json signalContract.requiredOrder lists '... Reverb, Rotary when routed, Layer level, Master gain/limiter, Destination', but src/audio/mixer.ts:140-148 takes the Rotary send after the layer level gain. Because the rotor's input stage is a non-linear drive, riding the layer fader changes the rotary's distortion character rather than only its level. The deviation is declared with a rationale in IMPLEMENTATION_PLAN.md:50-52."
+    },
+    {
+      "severity": "minor",
+      "criterion": "instrumentBreadth",
+      "title": "Grand uses four of the sample pack's eight Salamander velocity layers",
+      "detail": "src/audio/sampleMap.generated.ts bundles layers v3, v7, v10 and v13 at 26 roots for the Grand (104 files). The rubric's reachability note allows up to eight Salamander layers, so half the available dynamic detail is left on the table; between the four layers, velocity shading falls to gain plus the velocity-tracking low-pass in src/audio/voice.ts:158, which a player listening for layer transitions on a sustained crescendo would notice."
+    },
+    {
+      "severity": "minor",
+      "criterion": "instrumentBreadth",
+      "title": "Synthesized Clav, Digital and Misc voices are rendered only every four semitones",
+      "detail": "src/audio/synth.ts synthRoot = Math.round(note/4)*4, so each rendered buffer serves four keys and is resampled by up to two semitones for the outer ones - formant and decay shift audibly across a scale, where rendering per note would cost nothing extra at these durations. The models themselves are also simple (three-partial modal marimba and vibes, two-operator FM), which is permitted as honest synthesis but is thinner than the rest of the library."
+    }
+  ]
+}

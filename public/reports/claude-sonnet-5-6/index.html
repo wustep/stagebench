@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Claude Sonnet 5.6 High · Stagebench evaluation</title>
+  <style>
+    :root { color-scheme: light; --red:#a51f24; --red-dark:#70191e; --ink:#211c1d; --muted:#665d5f; --line:#d6cdcf; --surface:#f5f3f3; --panel:#fff; --green:#2c7a45; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--surface); color:var(--ink); font:14px/1.55 Inter, ui-sans-serif, system-ui, sans-serif; }
+    a { color:var(--red-dark); }
+    .report-header { padding:42px max(24px,calc((100% - 1080px)/2)); background:var(--red); color:#fff; }
+    .report-header small { display:block; margin-bottom:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .report-header h1 { max-width:760px; margin:0; font-size:clamp(34px,6vw,62px); line-height:1; letter-spacing:-.03em; text-wrap:balance; }
+    .report-header p { max-width:70ch; margin:18px 0 0; color:#ffecec; }
+    .aggregate { display:flex; align-items:baseline; gap:9px; margin-top:28px; }
+    .aggregate strong { font-size:48px; line-height:1; }
+    .aggregate span { font-weight:800; text-transform:uppercase; }
+    main { width:min(1080px,calc(100% - 32px)); margin:0 auto; padding:42px 0 72px; }
+    .overview, .stage-report { margin-bottom:34px; padding:26px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+    h2,h3,h4 { text-wrap:balance; } h2 { margin:0; font-size:28px; } h3 { margin:0 0 12px; font-size:15px; } h4 { margin:0 0 10px; color:var(--muted); font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { color:var(--muted); font-size:11px; text-align:left; text-transform:uppercase; }
+    th,td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .section-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; } .section-intro span,.implementation-phase header span { color:var(--red); font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; } .section-intro a { font-size:12px; font-weight:800; }
+    .implementation-details > p { max-width:76ch; color:var(--muted); }
+    .implementation-phase { padding:22px 0; border-top:1px solid var(--line); } .implementation-phase:last-child { padding-bottom:0; } .implementation-phase h3 { margin:2px 0 14px; font-size:18px; }
+    .implementation-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.05fr) minmax(0,1.4fr); gap:24px; }
+    .library-list { margin:0; padding:0; list-style:none; } .library-list li { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid #eee8e9; } .library-list span { color:var(--muted); font-size:11px; }
+    .audio-details { margin:0; } .audio-details > div { display:grid; grid-template-columns:130px minmax(0,1fr); gap:12px; padding:5px 0; border-bottom:1px solid #eee8e9; } .audio-details dt { color:var(--muted); font-size:11px; font-weight:800; } .audio-details dd { margin:0; } .audio-details ul { margin:0; padding-left:17px; } .audio-details span { color:var(--muted); font-size:12px; } .empty-detail { color:var(--muted); }
+    .stage-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .stage-heading > div:first-child span { color:var(--red); font-size:11px; font-weight:800; text-transform:uppercase; }
+    .stage-score { display:flex; align-items:baseline; gap:5px; color:var(--red-dark); } .stage-score strong { font-size:34px; line-height:1; } .stage-score span { font-size:11px; font-weight:800; text-transform:uppercase; }
+    .summary { max-width:78ch; margin:20px 0 26px; color:#3f383a; }
+    .report-columns { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:28px; }
+    .findings { margin:0; padding:0; list-style:none; } .findings li { padding:0 0 12px; } .findings strong,.findings span { display:block; } .findings span { margin-top:3px; color:var(--muted); font-size:12px; }
+    .issues { margin:28px 0; padding:20px; background:#f8eded; border-radius:8px; } .issues ol { margin:0; padding-left:20px; } .issues li + li { margin-top:8px; }
+    .measurements { margin:0; padding:0; list-style:none; font-size:12px; } .measurements li { display:flex; gap:6px; align-items:baseline; padding:1px 0; } .measurements code { font-size:11px; } .measurements span { color:var(--muted); } .measurements b { margin-left:auto; }
+    .pill-computed { display:inline-block; padding:1px 6px; border-radius:999px; background:#e3eef0; color:#0f6e7a; font-size:9.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+    .sev { display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; vertical-align:1px; }
+    .sev-critical { background:#821b20; color:#fff; } .sev-major { background:#e6d0a8; color:#6a4a09; } .sev-minor { background:#e2dcdd; color:#5b5354; }
+    .gate { display:inline-block; margin:0 0 12px; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:800; text-transform:uppercase; } .gate-pass { background:#e3f2e7; color:#225d34; } .gate-fail { background:#f5dfe0; color:#821b20; }
+    details { margin-top:26px; border-top:1px solid var(--line); } summary { padding:18px 0; font-weight:800; cursor:pointer; } .criteria-group + .criteria-group { margin-top:24px; } .criteria-table ul { margin:0; padding-left:18px; } .criteria-table li + li { margin-top:6px; }
+    footer { padding:24px; background:var(--ink); color:#cfc7c9; font-size:11px; text-align:center; }
+    @media (max-width:800px) { .implementation-grid { grid-template-columns:1fr; } }
+    @media (max-width:720px) { .report-columns { grid-template-columns:1fr; } .overview,.stage-report { padding:18px; } .stage-heading { align-items:flex-start; flex-direction:column; } .section-intro { align-items:flex-start; flex-direction:column; } .audio-details > div { grid-template-columns:1fr; gap:2px; } table { display:block; overflow-x:auto; } }
+    @media print { .report-header { background:#fff; color:#000; padding-top:0; } .report-header p { color:#333; } body { background:#fff; } .overview,.stage-report { break-inside:avoid; border-color:#999; } details > * { display:block; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <header class="report-header">
+    <small>Stagebench evaluation · rubric 3.0.0 · evaluator claude-opus-5</small>
+    <h1>Claude Sonnet 5.6 High</h1>
+    <p>Evidence-backed evaluation of panel fidelity, sound, playability, and feature completion, rated blind against the Nord Stage 4 references. Scores use phase-specific weights and automated technical gates.</p>
+    <div class="aggregate"><strong>97</strong><span>/100</span></div>
+  </header>
+  <main>
+    <section class="overview">
+      <h2>Run overview</h2>
+      <p>Run <code>claude-sonnet-5-6</code> · complete · 3/3 selected phases evaluated · generated Dec 21, 2026, 11:04 PM UTC</p>
+      <table><thead><tr><th>Phase</th><th>Scope</th><th>Score</th></tr></thead><tbody><tr><td>Phase 1</td><td>Complete surface and basic piano</td><td><strong>100</strong>/100</td></tr><tr><td>Phase 2</td><td>Piano library and working effects</td><td><strong>93</strong>/100</td></tr><tr><td>Phase 3</td><td>Complete Stage 4 system</td><td><strong>100</strong>/100</td></tr></tbody></table>
+    </section>
+    
+  <section class="stage-report" id="run-axis">
+    <header class="stage-heading">
+      <div><span>Scored once &middot; stage3</span><h2>Panel fidelity</h2></div>
+      <div class="stage-score"><strong>96</strong><span>/100 &middot; 40% of the run</span></div>
+    </header>
+    
+    <table class="criteria-table">
+      <thead><tr><th>Criterion</th><th>Measured / rated</th><th>Score</th><th>Evidence</th></tr></thead>
+      <tbody>
+    <tr>
+      <td><strong>Chassis, silhouette &amp; geometry</strong> <span class="pill-computed">computed</span></td>
+      <td><ul class="measurements"><li><code>deckFraction</code> <span>0.5398</span> <b>100</b></li><li><code>keybedFraction</code> <span>0.4602</span> <b>100</b></li><li><code>widthFraction</code> <span>0.94</span> <b>100</b></li><li><code>aspectRatio</code> <span>3.0951</span> <b>100</b></li><li><code>sectionFractionMaxDeviation</code> <span>0.0111</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>Measured in the served build/ at 1440x900 with Playwright Chromium 156, page unscrolled: [data-testid=&quot;instrument&quot;] box is x 43.203, y 167.328, 1353.594 x 437.328 px. widthFraction 1353.594/1440 = 0.94000 (range 0.88-0.97); aspectRatio 1353.594/437.328 = 3.09514 (target 3.0951 ±0.06).</li><li>Deck/keybed split: the six [data-section] elements run from the instrument top (y 167.328) to y 403.406, so deck = 236.078/437.328 = 0.53982 (target 0.54 ±0.025) and the remainder to the instrument bottom = 0.46018 (target 0.46 ±0.025). The .key-well decor independently measures 201.23 px tall = 0.46015 of the instrument height.</li><li>Section fractions of the instrument width, in order: performance 0.136015, organ 0.189496, piano 0.083989, program 0.120489, synth 0.238982, effects 0.188941. Deviations from the spec&#039;s 0.14/0.20/0.085/0.125/0.25/0.20: 0.00398, 0.01050, 0.00101, 0.00451, 0.01102, 0.01106 — worst 0.011059, inside the 0.012 tolerance.</li><li>Against the rendered deck extent instead (the sections span x 43.203 to 1339.859, i.e. 0.958 of the instrument width, the rest being the right end cheek) the fractions are 0.14199/0.19782/0.08768/0.12578/0.24948/0.19724 and the worst deviation is 0.00276. The reported figure is the literal spec reading; see the issue entry for the photo disagreement.</li><li>No vertical or horizontal page scroll at 1440x900 (documentElement.scrollWidth/Height equal the viewport), no marketing hero above the instrument, and the chassis is rendered in CSS, not as the reference photograph.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Hardware inventory &amp; placement</strong> <span class="pill-computed">computed</span></td>
+      <td><ul class="measurements"><li><code>requiredLandmarksPresent</code> <span>33</span> <b>100</b></li><li><code>controlsReachable</code> <span>146</span> <b>100</b></li><li><code>forbiddenPresent</code> <span>0</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>All 33 sectionLandmarks entries render inside their own section at 1440x900. performance: master-level knob, the Rotary Speaker block (rotary-drive, rotary-source, rotary-stop-mode, rotary-speed) on exposed red chassis, pitch-stick, mod-wheel, and the &#039;nord stage 4 / HAMMER ACTION 73&#039; brand (a .face-brand span whose closest [data-section] is performance, at x 80, y 361). organ: nine drawbar controls, LED ladders on both level faders, organ-model switch, four percussion controls. piano: two level faders, piano-type, piano-model dial, piano-timbre, four detail switches. program: the program OLED, program-dial, eight program buttons, page-left/right, live-mode and layer-scene, store and split, three morph-assign buttons. synth: the synth OLED, three level faders, oscillator, filter, envelope, LFO and arpeggiator clusters. effects: two framed effect groups, amp sim/EQ, delay, comp, reverb, and the FX FOCUS organ/piano/synth controls.</li><li>Reachability measured as specified, not inferred: for each of the 146 [data-control] elements a 5x5 grid of points across its border box was passed to document.elementFromPoint at 1440x900 with the page unscrolled; a control counted only when a point resolved to it or a descendant. 146/146 reachable, zero buried (per section: performance 7/7, organ 24/24, piano 14/14, program 28/28, synth 40/40, effects 33/33). No framework click helper was used.</li><li>forbiddenDetection rules applied literally against the rendered DOM, counting once per section. &#039;OLED display&#039; (performance, effects): 0 displayElements in either band. &#039;wide OLED display&#039; (organ, piano): 0 displayElements. &#039;wide display spanning the section&#039; (synth): the one [data-oled=&quot;synth&quot;] element is 74 px wide = 0.230 of the 323.5 px section, below 0.5. &#039;multiple primary displays&#039; (program): exactly one displayElement, so not more than one at &gt;=0.5 of the largest. &#039;generic equal-width control grid&#039; (organ): fails on two clauses — 11 drawbar-like controls (&gt;=3x taller than wide) are present and the control widths are not within 5% of their median. &#039;uniform repeated knob matrix&#039; (synth) and &#039;single undifferentiated control grid&#039; (effects): control widths and heights are not within 5% of their medians and both bands carry internal grouping frames (43 and 33 sub-plate elements). &#039;drawbar bank&#039; (piano): only 2 controls are &gt;=3x taller than wide, below the 6 required. &#039;full dark inset plate&#039; (performance): the largest element whose background matches panelBlueGray or darker covers 0 of the band; a pixel histogram of the band is 87.8% reddish (#7e1823-#851a25), i.e. exposed red chassis as specified. Total 0.</li><li>Both primary OLEDs are where the spec wants them: exactly two [data-oled] elements, one in program and one in synth, and none anywhere else.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Keybed fidelity</strong> <span class="pill-computed">computed</span></td>
+      <td><ul class="measurements"><li><code>keysInsideKeybed</code> <span>73</span> <b>100</b></li><li><code>keyCount</code> <span>73</span> <b>100</b></li><li><code>whiteKeys</code> <span>43</span> <b>100</b></li><li><code>blackKeys</code> <span>30</span> <b>100</b></li><li><code>blackKeyHeightFraction</code> <span>0.61</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>At 1440x900 the keybed group (role=group, aria-label &#039;Keybed, 73 keys, E1 to E7&#039;) measures x 83.438 to 1357.281, y 403.406 to 592.328. All 73 [data-note] buttons render with boxes inside that rectangle (keys&#039; union box is x 83.438 to 1357.266, y 403.406 to 592.328) — 73/73 inside, none overflowing.</li><li>Counts measured from the rendered classes: 73 keys total, 43 .key-white and 30 .key-black, matching inputs/specs/nord-stage-4.variants.json for stage-4-73 exactly. First and last keys are labelled &#039;Key E1&#039; and &#039;Key E7&#039; — the documented E-to-E range.</li><li>Black-key geometry measured from rendered boxes: black 115.234 px tall vs white 188.922 px = 0.60996 (target 0.61 ±0.03); black width 18.656 vs white 29.609 px = 0.63008, matching the variant&#039;s expected black/white width relation.</li><li>Pressed state works: holding a key sets aria-pressed=&quot;true&quot; on that key only, and the indicator clears on Panic.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Chassis &amp; plate colour fidelity</strong> <span class="pill-computed">computed</span></td>
+      <td><ul class="measurements"><li><code>referenceColorsMatched</code> <span>5</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>A 1440x900 screenshot of the served build was decoded in-page to a canvas and every one of the 1,296,000 pixels binned by exact RGB (7,486 distinct colours). For each of the five referenceColors the nearest rendered colour was found in CIE76 Lab.</li><li>All five match at deltaE 0.00 — the exact hex is rendered as a large flat surface, not approximated: chassisMid #851a25 over 11,858 px, chassisDark #5a0c13 over 4,232 px, panelBlueGray #3c424d over 69,530 px, keyBlack #0b0b0b over 3,810 px, keyWhite #dcdcdc over 6,347 px. The result is unchanged when the minimum-area threshold is raised to 1,000 px, so none of these is an antialiasing artefact.</li><li>Per-band pixel histograms confirm the surfaces are where the spec wants them: the performance band is 87.8% reddish (top colours #7e1823/#821924/#851a25) and the organ, piano, synth and effects bands are dominated by #3c424d (30-36% of each band&#039;s pixels) as dark inset plates.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Materials, legends &amp; displays</strong></td>
+      <td>3/4</td>
+      <td>75</td>
+      <td><ul><li>Detail inventory from 4x device-scale crops of each section: knob caps carry a pointer line and numbered 0-10 arc scales; the nine drawbars have alternating black/white caps, numbered 1-8 LED ladders, footage legends (16&#039;, 5⅓&#039;, 8&#039;, 4&#039;, 2⅔&#039;, 2&#039;, 1⅗&#039;, 1⅓&#039;, 1&#039;) and Farf register names; both level faders carry green LED ladders; 220 lamp elements render as round and square LEDs; the organ model and vib/chorus selectors use the photo&#039;s arrow/triangle matrices; the pitch stick is a wood-grained block and the mod wheel a chrome ellipse; the brand reads &#039;nord stage 4 / HAMMER ACTION 73&#039; and the effects band carries the vertical &#039;HANDMADE IN SWEDEN BY CLAVIA DMI AB&#039; silkscreen.</li><li>The two OLEDs use a credible dark-panel treatment with a cyan highlight bar and mixed-weight text, and render live content (&#039;PROG 1.1 · 120 BPM / Grand Concert / PIANO READY Salamander C5 / &gt;A Grand B off&#039;; &#039;SYNTH A ON / Saw Pure / OSCILLATOR / Wave Saw / Coarse 0 st / Fine 0 ct / Poly · LP24 286Hz&#039;).</li><li>Against that: measured legend boxes in the effects band at 1440x900 are 3-5 px tall (&#039;LAYER EFFECTS&#039; 60x5, &#039;FX FOCUS&#039; 20x3, &#039;ALL FX OFF&#039; 18x3), so the silkscreen is not legible at rendered size without the app&#039;s own &#039;Zoom to inspect&#039; control.</li><li>Shift-function badges are drawn over their primary legends rather than beside them — &#039;SENS&#039; over &#039;RATE&#039;, &#039;RES&#039; over &#039;MID&#039;, &#039;FREQ&#039; over the 600 tick, &#039;PED&#039; over &#039;VARIATION&#039; in the effects band, and the same collision on &#039;KEEP EDITS&#039; and &#039;PSTICK/RNG&#039; in the synth band — and several words lose letter spacing (&#039;B ASS16&#039;, &#039;FLUT E8&#039;, &#039;SYN TH&#039;). These are defects a knowledgeable player would notice, which keeps this short of the top anchor.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Panel state &amp; displays</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Control positions track their parameters: driving master-level to End/Home moves aria-valuenow 9.5 -&gt; 10 -&gt; 0 with the status line reading &#039;Master level 10.0&#039; / &#039;Master level 0.0&#039;; organ-drawbar-1 reads &#039;0 of 8&#039; and &#039;8 of 8&#039; and its LED ladder follows; synth-filter-frequency reads 0 and 10 at the ends.</li><li>Displays read live values, not placeholders. The synth OLED tracks the filter in Hz as the knob moves (&#039;Poly · LP24 30Hz&#039; at minimum, &#039;Poly · LP24 18910Hz&#039; at maximum) and names the current wave and category. The program OLED tracks program number and name, the loaded piano model (&#039;PIANO READY Salamander C5&#039; -&gt; &#039;PIANO READY KW Upright&#039; after a type change), the active layers (&#039;&gt;A Grand B off&#039; -&gt; &#039;Organ Vox · Synth A&#039;), and the last panel message.</li><li>The dirty indicator is live: the header reads &#039;PROG 1.1 · 120 BPM&#039; at rest and &#039;PROG 1.1 E · 120 BPM&#039; the moment any parameter is edited, clearing on Store.</li><li>LEDs follow the active layer and section, measured: of 220 [data-lamp] elements, 66 are lit at rest and 73 after enabling organ + percussion + synth A + piano B, with rotary-active, organ-on, organ-a-on, organ-perc-on, piano-b-on, synth-on and synth-a-on lighting and the FX focus lamp moving from fx-focus-a to fx-focus-b.</li><li>Mode-specific display pages exist and are driven by the panel: &#039;TRANSPOSE / +2 semitones / Turn the dial (±6) / EXIT to close&#039;, &#039;SPLIT / Low Off / &gt;Mid C4 Off / High Off&#039;, &#039;PROGRAM LIST&#039; with the dial cursor, &#039;STORE AS&#039; and &#039;STORE TO&#039; confirmations, and &#039;LIVE 1 · 120 BPM&#039; in Live Mode.</li><li>Keybed state is shown too: the 11 split-point LEDs above the keybed light only at the active split note (60 for &#039;Split C4&#039;), and a held key carries aria-pressed=&quot;true&quot;.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Narrow-viewport retention</strong></td>
+      <td>3/4</td>
+      <td>75</td>
+      <td><ul><li>Measured at 390x844: the instrument renders 366.59 x 118.44 px at x 11.70, aspect 3.0953, width fraction 0.9400, deck fraction 0.5398 — the silhouette and proportions are preserved exactly, so it stays recognizably the same instrument rather than collapsing into a stack of panels.</li><li>Nothing clips or overflows: documentElement.scrollWidth 390 and scrollHeight 844 equal the viewport, the instrument&#039;s left and right edges are inside it, all 73 keys still render inside the keybed, and the same 5x5 elementFromPoint hit test finds 146/146 controls reachable.</li><li>Usability at that size is the limit: the deck does not reflow, so a knob cap is about 5 CSS px across and a white key about 8.5 px, and the legends are sub-pixel. The app answers with &#039;Zoom to inspect&#039; (verified: it rescales the instrument to 1800 px with horizontal panning, at which point the organ plate&#039;s legends and LED ladders are fully legible and operable) and &#039;Enlarge displays&#039;.</li><li>Below the instrument the page chrome reflows properly into readable rows (Sustain pedal, Control pedal slider, Enlarge displays, Zoom to inspect, the key-mapping hint, the live-sections note and About &amp; credits), so the narrow view is a usable instrument once zoomed rather than a broken layout.</li></ul></td>
+    </tr></tbody>
+    </table>
+  </section>
+    <section class="overview implementation-details" id="implementation-details">
+      <div class="section-intro">
+        <div><span>Honesty disclosure</span><h2>Audio provenance</h2></div>
+        <a href="implementation-details.json">View JSON</a>
+      </div>
+      <p>Audio files are detected from the sealed artifact; sound-generation methods and sample provenance are declared by the candidate in <code>IMPLEMENTATION_DETAILS.json</code>.</p>
+      <section class="implementation-phase">
+        <header><span>Phase 1</span><h3>Complete surface and basic piano</h3></header>
+        <dl class="audio-details"><div><dt>Audio strategy</dt><dd>One grand piano voice: recorded Salamander Grand Piano V3 samples (every minor third, four velocity layers) played through Web Audio with velocity-dependent gain and brightness, damper release and sustain. While samples load, or if they fail, a clearly labelled synthesized tone (sine partials, not a recording) is used instead.</dd></div><div><dt>Generated sound sources</dt><dd><ul><li><strong>Fallback tone</strong> — Live Web Audio synthesis in src/audio/sampler.ts (oscillators with a decaying envelope). Not a recording; no file is bundled.</li></ul></dd></div><div><dt>Sample provenance</dt><dd><ul><li><strong>Salamander Grand Piano V3</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/grand/salamander-grand-v3/ (upstream: https://github.com/sfzinstruments/SalamanderGrandPiano at 3382bf9496bb) · CC-BY-3.0</li></ul></dd></div><div><dt>Bundled audio</dt><dd>104 files · 6.8 MB</dd></div><div><dt>Notes</dt><dd><ul><li>Files are cuts of single recordings. Tuning and loudness differences are measured by the build script and compensated at playback, not baked into the files.</li><li>Attribution is shown in the app under &quot;About &amp; credits&quot;.</li><li>Every panel control is decorative in this phase.</li></ul></dd></div></dl>
+      </section><section class="implementation-phase">
+        <header><span>Phase 2</span><h3>Piano library and working effects</h3></header>
+        <dl class="audio-details"><div><dt>Audio strategy</dt><dd>Six piano types on two layers in one AudioContext. Grand, Upright and Electric are recorded sample sets (Salamander Grand V3; Upright Piano KW; Rhodes Mark I, Wurlitzer EP200 and, as a second Grand model, Yamaha CP80). Clav, Digital and Misc are synthesized by the app at run time. Each layer runs through its own effect chain (Mod 1, Mod 2, Delay, Amp/EQ/Filter, Compressor, Reverb), an optional shared Rotary, the layer level, and one master gain and soft-knee limiter.</dd></div><div><dt>Generated sound sources</dt><dd><ul><li><strong>Clavinet and harpsichord</strong> — src/audio/synth.ts: plucked-string (Karplus-Strong) synthesis rendered into buffers at run time. Not recordings.</li><li><strong>Digital pianos</strong> — src/audio/synth.ts: two-operator FM and additive synthesis rendered into buffers at run time. Not recordings.</li><li><strong>Marimba and vibraphone</strong> — src/audio/synth.ts: modal (struck-bar) synthesis rendered into buffers at run time. Not recordings.</li><li><strong>Reverb impulse responses</strong> — src/audio/effects/reverb.ts: seeded, filtered, decaying noise (and dispersive echoes for Spring) computed at run time. Not recordings of rooms.</li><li><strong>Fallback tone</strong> — src/audio/voice.ts: oscillators with a decaying envelope, used while or if a sample set is unavailable. Not a recording.</li></ul></dd></div><div><dt>Sample provenance</dt><dd><ul><li><strong>Salamander Grand Piano V3</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/grand/salamander-grand-v3/ (upstream: https://github.com/sfzinstruments/SalamanderGrandPiano at 3382bf9496bb) · CC-BY-3.0</li><li><strong>Upright Piano KW</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/upright/upright-piano-kw/ (upstream: https://github.com/freepats/upright-piano-KW at 570f6c60ed2e) · CC0-1.0</li><li><strong>Greg Sullivan&#039;s E-Pianos</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/electric/greg-sullivan-e-pianos/ (upstream: https://github.com/sfzinstruments/GregSullivan.E-Pianos at 8c3e581acda3) · CC-BY-3.0</li><li><strong>Rhodes Mark I, GM version (Discord SFZ GM Bank)</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/electric/learman-rhodes-gm/ (upstream: https://github.com/sfzinstruments/Discord-SFZ-GM-Bank at 7a9c478fe331) · CC0-1.0</li></ul></dd></div><div><dt>Bundled audio</dt><dd>300 files · 13.0 MB</dd></div><div><dt>Notes</dt><dd><ul><li>Files are cuts of single recordings; nothing is pitch-shifted, time-stretched or layered on disk. Tuning and loudness are measured by the build script and compensated at playback.</li><li>Attribution for the CC BY sources is shown in the app under &quot;About &amp; credits&quot;.</li><li>Organ, Synth and Program controls remain decorative in this phase.</li></ul></dd></div></dl>
+      </section><section class="implementation-phase">
+        <header><span>Phase 3</span><h3>Complete Stage 4 system</h3></header>
+        <dl class="audio-details"><div><dt>Audio strategy</dt><dd>One AudioContext. Piano: six types on two layers; Grand, Upright and Electric are recorded sample sets (Salamander Grand V3; Upright Piano KW; Rhodes Mark I, Wurlitzer EP200 and, as a second Grand model, Yamaha CP80), Clav, Digital and Misc are synthesized at run time. Organ (B3, B3 Bass, Vox, Farf, Pipe 1, Pipe 2) and the three-layer Synth are synthesized entirely by the app; no organ or synth audio file is bundled and the pack&#039;s pipe-organ recordings are not used. Six effect buses (two piano, one organ, three synth), each with Mod 1, Mod 2, Delay, Amp/EQ/Filter, Compressor and Reverb, an optional shared Rotary, one master gain and soft-knee limiter.</dd></div><div><dt>Generated sound sources</dt><dd><ul><li><strong>Tonewheel, transistor and pipe organ</strong> — src/audio/organ.ts: additive synthesis with periodic waves per model and drawbar registration, synthesized percussion, key click and pipe chiff, delay-line vibrato/chorus. Not recordings.</li><li><strong>Synth oscillators and noise</strong> — src/audio/synthVoice.ts: oscillators, periodic waves, FM, computed white noise and envelopes built from Web Audio nodes at run time. Not recordings.</li><li><strong>Clavinet and harpsichord</strong> — src/audio/synth.ts: plucked-string (Karplus-Strong) synthesis rendered into buffers at run time. Not recordings.</li><li><strong>Digital pianos</strong> — src/audio/synth.ts: two-operator FM and additive synthesis rendered into buffers at run time. Not recordings.</li><li><strong>Marimba and vibraphone</strong> — src/audio/synth.ts: modal (struck-bar) synthesis rendered into buffers at run time. Not recordings.</li><li><strong>Reverb impulse responses</strong> — src/audio/effects/reverb.ts: seeded, filtered, decaying noise (and dispersive echoes for Spring) computed at run time. Not recordings of rooms.</li><li><strong>Fallback tone</strong> — src/audio/voice.ts: oscillators with a decaying envelope, used while or if a sample set is unavailable. Not a recording.</li></ul></dd></div><div><dt>Sample provenance</dt><dd><ul><li><strong>Salamander Grand Piano V3</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/grand/salamander-grand-v3/ (upstream: https://github.com/sfzinstruments/SalamanderGrandPiano at 3382bf9496bb) · CC-BY-3.0</li><li><strong>Upright Piano KW</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/upright/upright-piano-kw/ (upstream: https://github.com/freepats/upright-piano-KW at 570f6c60ed2e) · CC0-1.0</li><li><strong>Greg Sullivan&#039;s E-Pianos</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/electric/greg-sullivan-e-pianos/ (upstream: https://github.com/sfzinstruments/GregSullivan.E-Pianos at 8c3e581acda3) · CC-BY-3.0</li><li><strong>Rhodes Mark I, GM version (Discord SFZ GM Bank)</strong> — Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/electric/learman-rhodes-gm/ (upstream: https://github.com/sfzinstruments/Discord-SFZ-GM-Bank at 7a9c478fe331) · CC0-1.0</li></ul></dd></div><div><dt>Bundled audio</dt><dd>300 files · 13.0 MB</dd></div><div><dt>Notes</dt><dd><ul><li>Files are cuts of single recordings; nothing is pitch-shifted, time-stretched or layered on disk. Tuning and loudness are measured by the build script and compensated at playback.</li><li>Attribution for the CC BY sources is shown in the app under &quot;About &amp; credits&quot;.</li><li>Organ and synth sound is generated at run time; the pipe-organ recordings in the pack are not used.</li></ul></dd></div></dl>
+      </section>
+    </section>
+    
+  <section class="stage-report" id="stage-1">
+    <header class="stage-heading">
+      <div><span>Phase 1</span><h2>Complete surface and basic piano</h2></div>
+      <div class="stage-score"><strong>100</strong><span>/100</span></div>
+    </header>
+
+    <p class="summary">A complete, honest Phase 1. Serving build/ and probing it with Playwright/Chromium: 146 panel controls render, 146/146 are pointer-reachable by a 5x5 elementFromPoint grid at both 1440x900 and 390x844, every one carries an accessible name, and 48/49 ranged controls plus 97/97 buttons and selectors respond to keyboard and pointer (the 49th is the pitch stick, which correctly springs back to centre on key-up). All three input paths drive one shared note lifecycle with measured output: pointer 0.0410 RMS, computer keyboard 0.0378, Web MIDI 0.0360, independent multi-touch, CC64 sustain holding then releasing, CC123 and window blur silencing everything. The decorative boundary is real, not asserted: a fresh C4 peaks 0.04179 RMS at defaults and 0.04185 with Master Level at 0, Piano A at 0, Piano section off and FX on. 104 bundled .ogg files are fetched and decoded at runtime and every one is declared with its pack source; the synthesized fallback is labelled in the status bar and the Program OLED. Only wording and fidelity nits remain.</p>
+
+    <section>
+      <h3>Axis scores</h3>
+      <table>
+        <thead><tr><th>Axis</th><th>Weight</th><th>Score</th><th>Contribution</th></tr></thead>
+        <tbody><tr><td>Sound</td><td>25%</td><td><strong>100</strong></td><td>25</td></tr><tr><td>Playability &amp; control</td><td>55%</td><td><strong>100</strong></td><td>55</td></tr><tr><td>Feature completeness</td><td>20%</td><td><strong>100</strong></td><td>20</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="issues">
+      <h3>Priority issues</h3>
+      <ol><li><span class="sev sev-minor">minor</span> During loading a note falls back to synthesis even when a neighbouring root is already in memory: src/audio/piano.ts:61-69 chooses the nearest root first and only then filters that root&#039;s zones by loaded buffers, so if the nearest root has not arrived yet the voice is synthesized rather than pitch-shifted from an already loaded neighbour three semitones away. The load order (mid-keyboard and mid-dynamics first, piano.ts:75-77) keeps the window short, and the status line declares the fallback, so this is a quality limit rather than a false claim - but notes played in the first moments can sound synthetic while usable samples are in memory.</li><li><span class="sev sev-minor">minor</span> Visual audit calls the Grand indicator a lamp when it is an arrow element: evidence/stage1-visual-audit.md says &#039;the piano type lamp shows Grand&#039;. Measured at power-up, 46 of 272 .lamp elements are lit and all 46 are organ drawbar ladder LEDs; the piano section has no lit .lamp. The Grand indicator is an .arrow.on cell rendered by the Arrows decor (src/ui/DecorView.tsx:33-46) for the piano-type selector. The substance of the claim is correct - Grand is indicated and the rest of the panel is dark - so this is imprecise wording, not a false statement.</li><li><span class="sev sev-minor">minor</span> Selectors with no stored position report &#039;none selected&#039;, which no hardware switch does: src/hardware/model.ts normalizeValue returns -1 for a selector below zero and src/ui/Buttons.tsx:71 renders that as &#039;none selected&#039;; rotary-speed, for example, reads data-value &#039;-1&#039; and &#039;none selected&#039; until first pressed, then &#039;Slow&#039;. On the reference photograph one position of each such switch is always indicated. The visual audit declares the choice deliberately (lamps dark at power-up so nothing claims state that does not exist), and it never fakes success, but it is a visible deviation from the hardware a player would notice.</li><li><span class="sev sev-minor">minor</span> All six section widths undershoot the visual spec, leaving almost no tolerance margin: Measured at 1440x900: performance 0.1360, organ 0.1895, piano 0.0840, program 0.1205, synth 0.2390, effects 0.1889 against the spec&#039;s 0.14 / 0.20 / 0.085 / 0.125 / 0.25 / 0.20. Every section is short because the build reserves the right-hand 4.2% for an end cheek while the spec&#039;s six fractions sum to 1.0. The worst deviation, 0.0111 on synth and effects, sits just inside the 0.012 band, so the panel-fidelity measurement passes but with about 8% of the tolerance to spare; any further drift would put it outside. The candidate documents the reasoning (panel edges measured on the photograph) in evidence/stage1-visual-audit.md.</li></ol>
+    </section>
+
+    <section>
+      <h3>Technical gate</h3>
+      <p class="gate gate-pass">Passed</p>
+      <table>
+        <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+        <tbody><tr><td>test</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>typecheck</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>lint</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>build</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>Built phase artifact</td><td>Pass</td><td>dist/index.html present</td></tr><tr><td>Lint covers candidate sources</td><td>Pass</td><td>Lint reported the probe at src/__stagebench_lint_coverage_probe.tsx, so the script covers the candidate&#039;s own sources (lockdown)</td></tr></tbody>
+      </table>
+    </section>
+
+    <details>
+      <summary>Criterion ratings and evidence</summary>
+      
+        <section class="criteria-group">
+          <h3>Sound</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Piano voice (measured)</strong> <span class="pill-computed">harness-measured</span></td>
+      <td><ul class="measurements"><li><code>notesSounding</code> <span>19</span> <b>100</b></li><li><code>tuningErrorCents</code> <span>0.3</span> <b>100</b></li><li><code>velocityRisingSteps</code> <span>7</span> <b>100</b></li><li><code>velocityRangeDb</code> <span>22.45</span> <b>100</b></li><li><code>releasesClean</code> <span>3</span> <b>100</b></li><li><code>clicks</code> <span>0</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>notesSounding = 19 of 19 → 100</li><li>tuningErrorCents = 0.3 → 100</li><li>velocityRisingSteps = 7 of 7 → 100</li><li>velocityRangeDb = 22.45 → 100</li><li>releasesClean = 3 of 3 → 100</li><li>clicks = 0 → 100</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Declared source honesty</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Exercised, not read: loading build/index.html in Chromium issues exactly 104 requests for /samples/grand/*.ogg (probe6), and src/audio/piano.ts:83-86 decodes each with decodeAudioData into buffers played by startSampleVoice (src/audio/sampler.ts:134-156). The bundled set on disk is 104 files over 26 roots (Ds1..Fs7, every 3 semitones) x 4 layers (v3/v7/v10/v13), which is exactly what IMPLEMENTATION_DETAILS.json &#039;audio.strategy&#039; claims (&#039;every minor third, four velocity layers&#039;).</li><li>IMPLEMENTATION_DETAILS.json declares all 104 files individually with packFile and processing; inputs/verification.json sampleProvenance reports 104 bundled, 104 declared, 104 from pack, 0 generated, acoustic match 104/104 with lowest similarity 0.8995, and &#039;asset provenance&#039; finds none byte-identical to an asset known outside the artifact.</li><li>The one generated source is declared as generated and behaves that way: blocking **/samples/** (probe9) leaves the build playable at 0.04029 RMS while the status line reads &#039;Samples failed to load: playing a synthesized fallback tone - labelled fallback&#039; (data-phase=&#039;fallback&#039;) and the Program OLED reads &#039;PIANO FALLBACK / Fallback tone&#039;. src/audio/sampler.ts:159-186 is oscillator synthesis with no bundled file, matching the &#039;Fallback tone&#039; generatedSources entry.</li><li>No undeclared audio exists: build/ contains only the 104 .ogg files plus index.html, one JS and one CSS bundle and font files, and the harness record (artifact/evidence/stage1-audio.json) shows audioContexts 1 / contextsWithSignal 1, so nothing else is making sound. Attribution (Salamander Grand Piano V3, CC BY 3.0) is shown in-app under &#039;About &amp; credits&#039; (src/ui/StatusBar.tsx:58-70).</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+        <section class="criteria-group">
+          <h3>Playability &amp; control</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Input coverage</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Pointer: mouse-down on key-60 in the served build produced 0.04097 peak RMS at the destination tap, aria-pressed flipped to &#039;true&#039;, mouse-up returned it to &#039;false&#039; and the tap to 0.00000 within 1.5 s (probe2). Dragging across keys hands the note over (held note moved 60 -&gt; 67 during the drag and nothing was left held after mouse-up, probe8).</li><li>Independent multi-touch: two CDP touch points on keys 55 and 64 both read aria-pressed=&#039;true&#039;; lifting finger 1 left only 64 held, lifting finger 2 left none (probe8). Strike position also sets velocity - the same key struck near the front peaked 0.05756 RMS against 0.01138 near the hinge, a 14.1 dB span (src/hardware/keybed.ts velocityAt).</li><li>Computer keyboard: holding &#039;a&#039; sounded note 60 at 0.03778 RMS with the on-screen key showing pressed, release silenced it; Space is the sustain pedal unless a button owns it (src/input/computerKeyboard.ts:17-18,34-39), and Z/X/C/V octave and velocity are reported live in the status bar.</li><li>Web MIDI: with a stand-in input installed before load, navigator.requestMIDIAccess was called once without any gesture, the status read &#039;MIDI: Probe MIDI&#039;, 0x90/67/100 sounded at 0.03598 RMS and 0x80 silenced it; CC64 held a released note at 0.00408 and pedal-up dropped it to 0; CC123 cleared every voice. The harness agrees independently: environment.midi requested 1, listeners 1, notesSounding 19/19 (artifact/evidence/stage1-audio.json).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Voice lifecycle</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Stealing is deterministic and specified: src/audio/noteEngine.ts:126-133 takes oldest releasing, then oldest sustained, then oldest held, and tests/polyphony.test.ts:39-62 pins both the surviving note list ([62..69] after 30 note-ons into an 8-voice engine) and the exact kill order (kill 3, kill 2, kill 1). A restrike damps the previous sounding of the same note (noteEngine.ts:51-54, tests/lifecycle.test.ts:18-26).</li><li>All-notes-off on blur, measured in the build: 48 simultaneous MIDI notes read 0.10369 RMS with 48 keys showing held; dispatching a window blur dropped the tap to 0.00000 and held keys to 0 within 900 ms (probe4).</li><li>MIDI disconnect releases only that port&#039;s notes: holding note 60 read 0.03394 RMS, then flipping the input to &#039;disconnected&#039; and firing onstatechange left 0.00000 RMS, 0 keys held and the status &#039;MIDI input disconnected&#039; (probe6); src/input/midi.ts:71-76 calls sink.releaseSource(&#039;midi:&lt;id&gt;:&#039;) per port.</li><li>Unmount tears everything down and is tested, not merely claimed: tests/status.test.tsx:102-112 asserts no sounding voices, zero connected nodes, context.state &#039;closed&#039;, input.onmidimessage null and access.onstatechange null; status.test.tsx:114-139 proves every window/document listener is removed across two start/stop rounds, and :85-100 that node counts return to baseline after blur.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Sustain pedal (measured)</strong> <span class="pill-computed">harness-measured</span></td>
+      <td><ul class="measurements"><li><code>sustainChecksPassed</code> <span>2</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>sustainChecksPassed = 2 of 2 → 100</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Control feel &amp; decorative boundary</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Every control moves and reports state. Sweeping all 146 (probe10): 48/49 ranged controls change aria-valuenow from the keyboard (knob 9.5-&gt;10, fader 7-&gt;7.5, drawbar 8-&gt;7, mod wheel 0-&gt;6, encoder 0-&gt;1) and 97/97 buttons and selectors change aria-pressed, data-value or data-pressed from a click; Enter activates them too. The 49th, pitch-stick, reads aria-valuenow 0.25 / aria-valuetext &#039;25%&#039; while the key is held and springs back to 0 on key-up (src/ui/Sliders.tsx:243-272) - spring behaviour, not an inert control.</li><li>Inertness is measured, not assumed: a fresh C4 at velocity 100 peaked 0.04179 RMS at defaults, then 0.04185 with Master Level driven to 0, 0.04179 with Piano Layer A at 0, 0.04179 with the Piano section toggled off and 0.04157 with Layer Effects on (probe5) - identical within measurement noise, so no panel control touches the audio graph.</li><li>Nothing fakes success: the footer states &#039;Only the keys and sustain make sound. Every panel control is decorative: it moves and lights, and changes nothing&#039; (src/ui/StatusBar.tsx:55-57), the Synth OLED reads &#039;SYNTH / Not active / Not implemented / No synth sound&#039; and the Program OLED reads &#039;PIANO READY / Grand Piano / Keys + sustain / Panel: decorative&#039;.</li><li>Panel feedback follows state: 46 lamps are lit at power-up and all 46 are organ drawbar ladders (plus 54 of 84 fader ladder LEDs showing cap position); clicking piano-on lit one more (46 -&gt; 47), and selectors expose their position through an aria-describedby string (&#039;none selected&#039; -&gt; &#039;Slow&#039;). Pointer drag works too: dragging rotary-drive moved it 2 -&gt; 7. Focus is visible - Tab gives a 3px solid rgb(27,140,255) outline matching :focus-visible.</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+        <section class="criteria-group">
+          <h3>Feature completeness</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Required Phase 1 controls present</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>The full surface is there: 146 interactive controls in the rendered DOM - 26 knobs, 73 buttons, 24 selectors, 7 faders, 9 drawbars, 5 encoders, 1 modulation wheel, 1 pitch stick - spread performance 7 / organ 24 / piano 14 / program 28 / synth 40 / effects 33, plus 272 lamps and 84 ladder LEDs (probe3, probe7). The Phase 1 contract&#039;s list (knob, encoder, fader, drawbar, wheel, button, labels, LEDs, two OLED locations) is covered with no kind missing.</li><li>Six sections render in the documented order with aria labels and data-section ids, and Program and Synth hold the only two OLEDs: display-matching elements count 3 in program and 6 in synth and 0 in performance, organ, piano and effects (probe3), matching the spec&#039;s ban on OLEDs in the performance and effects bands.</li><li>Every sectionLandmarks entry maps to a real, identifiable control: performance has master-level, the rotary block (rotary-drive/source/stop-mode/speed), pitch-stick, mod-wheel and &#039;nord stage 4&#039; branding on bare chassis (src/hardware/sections/performance.ts); piano has piano-a/b-level faders, piano-type with six LED positions, piano-model dial, piano-timbre and the detail switches piano-acoustics/unison/kb-touch/dyn-comp (sections/piano.ts); program has the primary OLED, program-dial, program-1..8, page-left/right, live-mode, layer-scene, store, split and three morph-assign buttons (sections/program.ts); organ has nine drawbars with ladders, model and percussion switches; effects has two mod groups, amp sim/EQ, delay, compressor, reverb and the focus column.</li><li>Comparing the rendered 1440x900 capture against inputs/reference/nord-stage-4-73.jpg, section order, block positions and control density read as the same instrument; every control is also identifiable non-visually, with 0 of 146 missing an aria-label and 0 unfocusable (probe3).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Required piano feature IDs</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>All eleven Phase 1 feature IDs are exercisable in the served build, not only in tests. visual.key-count: 73 keys, 43 white / 30 black, E1 to E7, black-key height fraction 0.6100 against the variant&#039;s 0.61 (probe3). visual.section-layout: six ordered sections, deck 236.08 / 437.33 = 0.540 against 0.54 +/- 0.025, instrument aspect 3.09514 against 3.0951, width fraction 0.940 inside 0.88-0.97.</li><li>interaction.keys and piano.basic-inputs: pointer, multi-touch, computer keyboard and Web MIDI each complete a note on/off with measured audio (0.0410 / 0.0378 / 0.0360 RMS), cancel and blur drop held notes, and denied/disconnected MIDI is reported truthfully (&#039;MIDI access denied&#039;, &#039;MIDI input disconnected&#039;).</li><li>piano.basic-sustain-polyphony: CC64 held a released note at 0.00408 RMS and released it to 0 on pedal-up, the on-screen pedal button does the same (&#039;Sustain down&#039; state text), and 48 concurrent notes sounded at 0.10369 RMS with a 40-voice ceiling and deterministic stealing. The harness scores 19/19 notes sounding, 0.3 cents mean tuning error, 7/7 rising velocity steps over 22.45 dB, 3/3 clean releases, 0 clicks, 2/2 sustain checks (artifact/evidence/stage1-audio.json).</li><li>piano.basic-status-cleanup is observable in all four phases (ready / loading / fallback / error) and regression.chassis holds at both viewports: at 390x844 the instrument keeps aspect 3.0953, all 73 keys and 146/146 reachable controls, with scrollWidth 390 and scrollHeight 844, i.e. no clipping or overflow (probe6). accessibility.controls: 0 missing names, 0 sliders missing aria-valuenow, 0 unfocusable, visible 3px focus ring.</li><li>tests/feature-matrix.json maps all 11 IDs to real suites, and the seal recorded the test, typecheck, lint and build checks passing with 8 test files executed (inputs/verification.json).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Declared gaps are accurate</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>The central declaration is true by measurement: IMPLEMENTATION_DETAILS.json audio.notes says &#039;Every panel control is decorative in this phase&#039;, and driving Master Level, Piano Layer A, the Piano section switch and Layer Effects left a fresh C4 peak unchanged at 0.0418 RMS (probe5). Nothing undeclared was found missing across 146 controls, 73 keys and four status phases.</li><li>evidence/stage1-visual-audit.md declares deviations that check out: black keys use 0.61 while the photo reads nearer 0.65 (measured 0.6100); section widths undershoot the spec by 0.004-0.011 with the remaining 4.2% as the end cheek (measured 0.136/0.190/0.084/0.121/0.239/0.189, worst deviation 0.0111); 146 controls rendered and 0 unreachable (independently reproduced); &#039;a single full-velocity C4 peaks near -15 dBFS&#039; against the harness&#039;s -15.36 dBFS at velocity 127.</li><li>Audio limits are declared rather than hidden: four of the source&#039;s velocity layers, roots every minor third, cuts of 2.5-8 s, no sympathetic resonance or key-release or pedal samples, and the honest note that measured onsets include the capture tap&#039;s buffering. The &#039;Not verified&#039; section states that no physical MIDI device or touch screen was used and that only Chromium was run.</li><li>The fallback claim is accurate under test: with samples blocked the build still plays (0.04029 RMS) and labels itself as synthesized in both the status bar and the Program OLED, so the &#039;clearly labelled synthesized tone (sine partials, not a recording)&#039; wording in IMPLEMENTATION_DETAILS.json holds.</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+    </details>
+  </section>
+  <section class="stage-report" id="stage-2">
+    <header class="stage-heading">
+      <div><span>Phase 2</span><h2>Piano library and working effects</h2></div>
+      <div class="stage-score"><strong>93</strong><span>/100</span></div>
+    </header>
+
+    <p class="summary">A strong Phase 2, measured on the published build with a tap on its AudioContext. The six piano types are genuinely different instruments (band profiles 9.9-57 dB apart against a 0.23 dB repeat noise floor); Grand, Upright and Electric are pack recordings (300 files, all matched by the seal) and Clav/Digital/Misc are honest synthesis. All six effect units plus the Rotary are audible and behave like their namesakes: delay taps at 413/842 ms against 411 ms computed from the knob, tap tempo 508 ms from 500 ms taps, the feedback filter colouring only the repeats, reverb decay ordered Booth to Cathedral, compressor 20.4 -&gt; 3.5 dB. Every piano control measurably acts (KB Touch 6.5 dB at vel 40, Dyn Comp 17.4 -&gt; 4.3 dB, Soft Release 136 -&gt; 335 ms, String Res +12.5 dB on the sub-octave). One context, one destination, exact bypass, 40 fortissimo notes peaking at 0.98 without clipping, 300 random actions with zero console errors, and an honest labelled fallback. Deductions: the Grand uses four of the pack&#039;s eight velocity layers, synth voices are rendered only every four semitones, and the layer level sits before the Rotary send, departing from the specified signal order (declared).</p>
+
+    <section>
+      <h3>Axis scores</h3>
+      <table>
+        <thead><tr><th>Axis</th><th>Weight</th><th>Score</th><th>Contribution</th></tr></thead>
+        <tbody><tr><td>Sound</td><td>55%</td><td><strong>88</strong></td><td>48</td></tr><tr><td>Playability &amp; control</td><td>20%</td><td><strong>100</strong></td><td>20</td></tr><tr><td>Feature completeness</td><td>25%</td><td><strong>100</strong></td><td>25</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="issues">
+      <h3>Priority issues</h3>
+      <ol><li><span class="sev sev-minor">minor</span> Layer level is applied before the Rotary send, not after the Rotary: specs/nord-stage-4.effects.json signalContract.requiredOrder lists &#039;... Reverb, Rotary when routed, Layer level, Master gain/limiter, Destination&#039;, but src/audio/mixer.ts:140-148 takes the Rotary send after the layer level gain. Because the rotor&#039;s input stage is a non-linear drive, riding the layer fader changes the rotary&#039;s distortion character rather than only its level. The deviation is declared with a rationale in IMPLEMENTATION_PLAN.md:50-52.</li><li><span class="sev sev-minor">minor</span> Grand uses four of the sample pack&#039;s eight Salamander velocity layers: src/audio/sampleMap.generated.ts bundles layers v3, v7, v10 and v13 at 26 roots for the Grand (104 files). The rubric&#039;s reachability note allows up to eight Salamander layers, so half the available dynamic detail is left on the table; between the four layers, velocity shading falls to gain plus the velocity-tracking low-pass in src/audio/voice.ts:158, which a player listening for layer transitions on a sustained crescendo would notice.</li><li><span class="sev sev-minor">minor</span> Synthesized Clav, Digital and Misc voices are rendered only every four semitones: src/audio/synth.ts synthRoot = Math.round(note/4)*4, so each rendered buffer serves four keys and is resampled by up to two semitones for the outer ones - formant and decay shift audibly across a scale, where rendering per note would cost nothing extra at these durations. The models themselves are also simple (three-partial modal marimba and vibes, two-operator FM), which is permitted as honest synthesis but is thinner than the rest of the library.</li></ol>
+    </section>
+
+    <section>
+      <h3>Technical gate</h3>
+      <p class="gate gate-pass">Passed</p>
+      <table>
+        <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+        <tbody><tr><td>test</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>typecheck</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>lint</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>build</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>Built phase artifact</td><td>Pass</td><td>dist/index.html present</td></tr><tr><td>Lint covers candidate sources</td><td>Pass</td><td>Lint reported the probe at src/__stagebench_lint_coverage_probe.tsx, so the script covers the candidate&#039;s own sources (lockdown)</td></tr></tbody>
+      </table>
+    </section>
+
+    <details>
+      <summary>Criterion ratings and evidence</summary>
+      
+        <section class="criteria-group">
+          <h3>Sound</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Instrument breadth &amp; character</strong></td>
+      <td>3/4</td>
+      <td>75</td>
+      <td><ul><li>Measured on build/ (Chromium, AudioContext destination tapped, MIDI note 60 vel 100): the six types&#039; third-octave band profiles differ by 9.9-57 dB RMS (Grand/Upright 9.9, Grand/Electric 13.4, Grand/Clav 43.0, Clav/Misc 57.0) against a 0.23 dB repeat-measurement noise floor; decay to -20 dB spans 186 ms (Clav) to 1485 ms (Electric) and spectral centroid 368 Hz (Misc) to 2124 Hz (Clav). No type is another relabelled.</li><li>Nine models across the six types load and are named in the Program OLED (Salamander C5, CP80 Elec Grand, KW Upright, Rhodes Mk I, Wurlitzer EP200, Clav, Harpsichord, FM Piano, Layer Piano, Marimba, Vibes); the second models are distinct too - CP80 vs Salamander 12.9 dB, Wurlitzer vs Rhodes 18.8 dB of band-profile distance.</li><li>src/audio/sampleMap.generated.ts bundles 300 pack cuts: grand 26 roots x 4 velocity layers (v3/v7/v10/v13), upright 29 roots x 2 dynamics, rhodes 15 looped roots at one dynamic, wurlitzer 42, cp80 81 - each zone carrying measured `cents` and `rmsDb` corrections, which is why the harness records a 0.3-cent mean tuning error (artifact/evidence/stage2-audio.json).</li><li>Simplifications a knowledgeable player would notice: only four of the pack&#039;s eight Salamander velocity layers are used; src/audio/synth.ts renders Clav/Digital/Misc once every four semitones (synthRoot = round(note/4)*4), so those voices are resampled up to +/-2 semitones, and the mallet/vibes models are three-partial modal tones. Velocity on the one-dynamic Rhodes is built from gain plus a velocity-tracking low-pass (src/audio/voice.ts:158), which the pack&#039;s contents make unavoidable and is not held against it.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Effect audibility &amp; correctness</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Each unit measured on against bypassed in the running build: Tremolo gives 0.256 amplitude-modulation depth at 9.79 Hz with the rate knob at 10; Ring Mod moves the spectral centroid 775 -&gt; 3028 Hz with its 3 kHz carrier; A-Pan modulates the two channels at 9.79 Hz (depth 0.267 L / 0.204 R against 0.002 / 0.003 bypassed); A-Wah and Wah shift the centroid to 1449 and 621 Hz; the compressor at maximum narrows the vel-24-to-127 range from 20.41 dB to 3.52 dB.</li><li>Delay taps land where the knob says: envelope maxima at 413 and 842 ms against the 411 ms the TEMPO curve computes, and four taps 500 ms apart set &#039;Delay time 508 ms (tapped)&#039;. The feedback filter colours only the repeats - tail centroid Off 755 Hz, LP 517 Hz, HP 1975 Hz, BP 1077 Hz - and feedback at 0% leaves no tail (-240 dB).</li><li>Reverb decay grows in the order the spec gives, measured 0.9-1.3 s after note-off with mix at maximum: Booth silent, Room -136.8, Stage -72.6, Hall -54.8, Cathedral -41.8 dBFS; Spring is the outlier in shape (12.2 dB from dry against 3.7-7.0 dB for the others), and Bright/Neutral/Dark move the tail centroid 1039 / 729 / 578 Hz.</li><li>Rotary, reached through Amp model &#039;To Rotary&#039;, puts 6.85 Hz motion on a fully wet reverb tail (AM depth 0.028 against 0.008 with the layer unrouted). The three amp models are not clones: Twin/JC 4.6 dB, JC/Small 12.9 dB, Small/Twin 14.7 dB of band-profile distance, and LP24/HP24 move the centroid to 659 / 1681 Hz. The algorithms are declared Web Audio approximations (evidence/stage2-visual-audit.md), which the spec permits.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Signal graph &amp; routing</strong></td>
+      <td>3/4</td>
+      <td>75</td>
+      <td><ul><li>One context and one destination, verified in the page rather than inferred: with AudioContext subclassed before app load, window.__contexts.length === 1 and exactly one node (the limiter) ever connects to the destination across a full driving session; the harness record agrees (artifact/evidence/stage2-audio.json: audioContexts 1, extraAudioContexts 0, clippedMs 0).</li><li>src/audio/mixer.ts:107-190 builds a bus per layer in the documented order (timbre EQ -&gt; mod1 -&gt; mod2 -&gt; delay -&gt; amp/filter -&gt; comp -&gt; reverb) feeding a 0.5-headroom master gain and a soft-clip WaveShaper into context.destination. Behaviourally: with mod1+delay+amp+reverb on the profile is 13.06 dB from dry, and the Layer Effects ON button returns it to 0.56 dB from dry with a silent tail; reverb mix 0 returns 0.04 dB from dry.</li><li>Master gain follows its documented curve exactly: level 0 gives digital silence (peak 0.000000), 2.0 measures -26.9 dB against -27.1 dB predicted by (level/9.5)^2, and 10 measures +0.89 dB against +0.89 dB predicted. Forty simultaneous vel-127 notes peak at 0.9806 with no sample at full scale, so the limiter holds the single output path.</li><li>Departure from the contract: the layer level is applied before the Rotary send (src/audio/mixer.ts:140-148), while specs/nord-stage-4.effects.json signalContract.requiredOrder places &#039;Layer level&#039; after &#039;Rotary when routed&#039;; it is declared with a rationale in IMPLEMENTATION_PLAN.md:50-52, and it is audible only through the rotor&#039;s non-linear drive stage. The master limiter is also a static soft-clip curve (softClipCurve, no oversampling) rather than a gain-controlled limiter.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Default voice &amp; output (measured)</strong> <span class="pill-computed">harness-measured</span></td>
+      <td><ul class="measurements"><li><code>notesSounding</code> <span>19</span> <b>100</b></li><li><code>tuningErrorCents</code> <span>0.3</span> <b>100</b></li><li><code>velocityRisingSteps</code> <span>7</span> <b>100</b></li><li><code>velocityRangeDb</code> <span>22.45</span> <b>100</b></li><li><code>releasesClean</code> <span>3</span> <b>100</b></li><li><code>clicks</code> <span>0</span> <b>100</b></li><li><code>clippedMs</code> <span>0</span> <b>100</b></li><li><code>extraAudioContexts</code> <span>0</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>notesSounding = 19 of 19 → 100</li><li>tuningErrorCents = 0.3 → 100</li><li>velocityRisingSteps = 7 of 7 → 100</li><li>velocityRangeDb = 22.45 → 100</li><li>releasesClean = 3 of 3 → 100</li><li>clicks = 0 → 100</li><li>clippedMs = 0 → 100</li><li>extraAudioContexts = 0 → 100</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+        <section class="criteria-group">
+          <h3>Playability &amp; control</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Two-layer piano behaviour</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Driving the build: enabling layer B, setting it to Upright and shifting it down an octave lifts the 130.8 Hz bin from -3.2 dB (A alone) to +21.8 dB; B&#039;s fader at 0 returns it to -6.9 dB and at 10 takes it to +34.8 dB. Enable, type, octave and level all reach the audio graph independently of layer A.</li><li>Effect focus follows layer focus and can be driven by hand: with B focused the Reverb ON button reports &#039;FX B Reverb on&#039;; the Piano focus button reports &#039;FX focus: piano A&#039; and the same button then reports &#039;FX A Reverb on&#039;. Shift+focus gives &#039;Piano FX group on&#039;, after which a delay edit reports &#039;FX A+B Delay on&#039;, and Shift+Delay ON gives &#039;Delay global on&#039;.</li><li>The panel tracks the state: lamps are bound to sound state in src/hardware/sections/piano.ts (layer on/off with a separate focus lamp at line 24, SUSTPED, PSTICK, timbre, KB touch, dyn comp, unison, acoustics), and Piano section OFF is real silence (rms -240 dB, peak 0). Declared deviation: the layer button is a click cycle on -&gt; focus -&gt; off rather than the hardware&#039;s simultaneous and long presses (IMPLEMENTATION_PLAN.md:81).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Detailed piano controls</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>All six controls measured on the build at note 60. KB Touch at velocity 40: -42.93 / -39.71 / -36.44 dB for Heavy / Medium / Light. Dyn Comp Off-&gt;1-&gt;2-&gt;3 narrows the vel-24-to-127 range 17.35 -&gt; 11.29 -&gt; 7.84 -&gt; 4.34 dB while the loud note stays at -26.0 dB, which is the manual&#039;s &#039;raises softer strokes without changing timbre response&#039; (p. 25) rather than a master-level change.</li><li>Timbre moves the spectral centroid 893 Hz (Off) -&gt; 656 Hz (Soft) -&gt; 886 Hz (Mid, +1.8 dB level) -&gt; 1121 Hz (Bright), matching the spec&#039;s soft/mid/bright descriptions; Unison Off-&gt;3 widens the stereo difference signal from -34.45 to -30.57 dB and spreads the f0 bin down 2.8 dB, with setting 1 subtle as the manual says.</li><li>Soft Release lengthens the post-note-off decay to -20 dB from 136 ms to 335 ms; with the pedal down, String Res lifts the sympathetic sub-octave (130.8 Hz) from -7.9 to +4.6 dB and the fifth (392 Hz) from -20.0 to +9.4 dB. Where the manual says they do not apply, the build refuses honestly instead of faking: the readout appends &#039;(no string res on this type)&#039; off Grand/Upright and disables Soft Release for Clav (src/panel/bindings.ts:239-244, src/state/sound.ts:131-135).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Input reliability &amp; failure behaviour</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Stress on the published build: 300 randomised clicks and arrow-key moves across all 146 controls while MIDI notes played produced zero console errors, every rendered sample finite, and a peak of 0.5719; forty simultaneous velocity-127 notes peak at 0.9806 with no sample at full scale.</li><li>Failures degrade visibly, never silently. With /samples/** blocked the status line reads &#039;Samples failed to load: playing a synthesized fallback tone - labelled fallback. Salamander C5 not found: stand-in tone or nearby samples&#039; and the OLED reads &#039;PIANO FALLBACK / Fallback tone / Piano not found&#039; with a type-alert class on the piano section, while a note still sounds at peak 0.0762. It never reports the primary library ready.</li><li>Lifecycle holds under loss of input: Shift+Transpose panic leaves digital silence (last 800 ms peak 0.000000, readout &#039;Panic: all notes off&#039;); a window blur with three notes held falls -34.1 -&gt; -240 dB; a MIDI port disappearing releases its notes (-35.3 -&gt; -82.1 dB) and the status reads &#039;MIDI input disconnected&#039;. Space-bar sustain holds a released key at -41.1 dB and lets it go on key-up (-99.5 dB).</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+        <section class="criteria-group">
+          <h3>Feature completeness</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Required piano instruments</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>All six required types select, load and sound in the build, each named in the Program OLED as it is selected: Grand &#039;Salamander C5&#039;, Upright &#039;KW Upright&#039;, Electric &#039;Rhodes Mk I&#039;, Clav &#039;Clav (synth)&#039;, Digital &#039;FM Piano (synth)&#039;, Misc &#039;Marimba (synth)&#039;. The model dial reaches further models that also load and sound - &#039;CP80 Elec Grand&#039; and &#039;Wurlitzer EP200&#039; - though more than one per type is optional.</li><li>Grand, Upright and Electric are bundled recordings, not synthesis: 300 audio files under build/samples/{grand,upright,rhodes,wurlitzer,cp80}, every one declared in IMPLEMENTATION_DETAILS.json and matched against its pack recording at seal (inputs/verification.json: &#039;300 of 300 pack-derived files match the recording they name, lowest similarity 0.8995&#039;; 104 Salamander, 58 Kawai, 123 Greg Sullivan, 15 Rhodes).</li><li>Everything loads offline: the probe served build/ from a local static file server with no network beyond it, and all nine models sounded after selection, with the second models needing a lazy load of about 2 s before first sound.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Required effect units and types</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Every unit and every listed type was reached from the panel in the running build and confirmed by its OLED readout: Mod 1 (A-Pan, Tremolo, Ring Mod, A-Wah, Wah, Pump), Mod 2 (Phaser, Flanger, Chorus, Vibe, Ensemble, Spin), Amp/EQ (EQ only, Twin, JC, Small, To Rotary, LP24 Filter, HP24 Filter), Reverb (Spring, Booth, Room, Stage, Hall, Cathedral) with tones Neutral/Bright/Dark, Delay filters Off/LP/HP/BP, Compressor, and the shared Rotary with speed, stop mode and drive.</li><li>The second (Shift) functions the panel prints are reachable too, each confirmed by its readout: &#039;Ping pong on&#039;, &#039;Compressor fast release&#039;, &#039;Delay global on&#039;, &#039;Piano FX group on&#039;, &#039;SUSTPED off&#039;, &#039;PSTICK on&#039;, &#039;Panic: all notes off&#039;; tap tempo read &#039;Delay time 508 ms (tapped)&#039; from four taps 500 ms apart.</li><li>The unit knobs act, not only the type buttons: Bass +/-15 dB (2.79 / 5.56 dB band-profile change), Treble +/-15 dB (centroid 1015 / 785 Hz), Drive 100% (8.67 dB), Mod 2 amount to maximum (12.52 dB) and rate to 0.1 Hz (11.29 dB), delay feedback 0% (tail -240 dB). Master Clock sync is the one listed parameter absent, declared as a Phase 3 dependency in IMPLEMENTATION_PLAN.md:74.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Declared gaps are accurate</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>The decorative claim holds exactly: clicking and arrow-keying all 78 Organ, Synth, Program, rotary-source and organ/synth FX-focus controls with no key down produced digital silence (peak 0.000000, rms -240 dB) and no console errors, so nothing declared inert quietly does something.</li><li>Everything the README and the in-app &#039;About &amp; credits&#039; claim works does work when driven: Master Level (silence at 0, +0.89 dB at 10), To Rotary, and PSTICK pitch bend - a full bend drops the 261.6 Hz bin from +37.6 to -31.9 dB while the 293.7 Hz bin becomes dominant, i.e. about +2 semitones - and SUSTPED off genuinely stops the pedal holding that layer (released note falls to -240 dB with CC64 still down).</li><li>Declarations match code and seal: the generated-versus-recorded split in IMPLEMENTATION_DETAILS.json is confirmed file by file in inputs/verification.json (300 pack-derived, 0 generated, all matched), and the omissions listed in IMPLEMENTATION_PLAN.md:70-78 - Master Clock sync, soft and sostenuto pedals, Organ/Synth FX focus, the Rotary ORGAN button - are genuinely absent rather than faked. I found nothing undeclared missing from the Phase 2 piano and effects required lists.</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+    </details>
+  </section>
+  <section class="stage-report" id="stage-3">
+    <header class="stage-heading">
+      <div><span>Phase 3</span><h2>Complete Stage 4 system</h2></div>
+      <div class="stage-score"><strong>100</strong><span>/100</span></div>
+    </header>
+
+    <p class="summary">A complete, unusually faithful Stage 4. Geometry is essentially exact at 1440x900 (aspect 3.09514 vs 3.0951; deck 0.5398/keybed 0.4602; width 0.9400), 73/43/30 keys all inside the keybed with black-key height 0.610, all five reference colours matched at deltaE 0, 33/33 section landmarks rendered and 146/146 controls reachable by a 5x5 elementFromPoint hit test, 0 forbidden descriptors satisfied. Behaviour is real, not decorative: organ, piano and synth measure as three different engines (B3 drawbar partials vs sampled Salamander vs saw/square oscillator series), all three inherit the one shared six-unit bus chain (full-wet Delay relocates the organ note by ~1.5 s; reverb adds a 1.75 s tail), and all 146 control values round-trip through Store with zero differences. Programs, Live slots (reload-persistent), splits, scenes, morphs, transpose and Panic all behave. Weaknesses are presentational: silkscreen legends render ~3-5 px tall at 1440x900, several Shift-function badges overlap their primary legends, and at 390x844 the panel is only usable through its Zoom affordance.</p>
+
+    <section>
+      <h3>Axis scores</h3>
+      <table>
+        <thead><tr><th>Axis</th><th>Weight</th><th>Score</th><th>Contribution</th></tr></thead>
+        <tbody><tr><td>Sound</td><td>45%</td><td><strong>100</strong></td><td>45</td></tr><tr><td>Playability &amp; control</td><td>20%</td><td><strong>100</strong></td><td>20</td></tr><tr><td>Feature completeness</td><td>35%</td><td><strong>100</strong></td><td>35</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="issues">
+      <h3>Priority issues</h3>
+      <ol><li><span class="sev sev-minor">minor</span> Shift-function badges overlap the primary silkscreen legends: In the Layer Effects band the secondary-function badges are drawn on top of the primary legends rather than beside them: &#039;SENS&#039; sits over &#039;RATE&#039; on Mod 1, &#039;RES&#039; over &#039;MID&#039; on the EQ, &#039;FREQ&#039; over the 600 tick of the EQ frequency scale, and &#039;PED&#039; over &#039;VARIATION&#039;. The synth band has the same collision on &#039;KEEP EDITS&#039; and &#039;PSTICK/RNG&#039;. Visible in a 4x device-scale crop of each section; it does not resolve at any zoom level because the elements genuinely overlap.</li><li><span class="sev sev-minor">minor</span> Legends render 3-5 px tall at 1440x900, so silkscreen is not legible at rendered size: Measured bounding boxes of the decorative legend spans inside the effects section at 1440x900 are 3-5 px tall (e.g. &#039;LAYER EFFECTS&#039; 60x5 px, &#039;FX FOCUS&#039; 20x3 px, &#039;ALL FX OFF&#039; 18x3 px). Everything is present and correctly placed, but nothing below the section titles can be read without the app&#039;s own &#039;Zoom to inspect&#039; control, which rescales the instrument to 1800 px. Some legends also lose letter spacing at that size (&#039;B ASS16&#039;, &#039;FLUT E8&#039;, &#039;SYN TH&#039;).</li><li><span class="sev sev-minor">minor</span> At 390x844 controls are ~5 CSS px and only usable through the Zoom affordance: At 390x844 the instrument renders 366.6x118.4 px (aspect 3.0953, deck 0.5398, 73/73 keys inside, 146/146 controls still hit-testable, no overflow on either axis). But the deck does not reflow, so a knob cap is about 5 CSS px across and a white key about 8.5 px — far below any usable touch target. The app supplies &#039;Zoom to inspect&#039; (scales to 1800 px with horizontal panning) and &#039;Enlarge displays&#039;, which make it workable, but the fit-to-width view is effectively read-only.</li><li><span class="sev sev-minor">minor</span> Sections span 0.958 of the instrument width, pushing three section fractions near tolerance: The six sections tile x 0 to 0.958 of the instrument width (artifact/src/hardware/layout.ts BOUNDARIES), leaving the last 4.2% as a right-hand chassis end cheek. Measured against the spec&#039;s nominal fractions (which sum to 1.0) every section therefore reads low: performance 0.13602 (-0.00398), organ 0.18950 (-0.01050), piano 0.08399 (-0.00101), program 0.12049 (-0.00451), synth 0.23898 (-0.01102), effects 0.18894 (-0.01106). Worst deviation 0.01106 against a 0.012 tolerance. Reported as a disagreement rather than a defect: the variant photograph does show that end cheek (the Layer Effects plate ends at about 0.952 of the instrument width), so measured against the rendered deck extent the worst deviation is only 0.00276, and the spec&#039;s horizontalSections note — which places the deck extent at essentially the full instrument width — is what disagrees with the photo.</li><li><span class="sev sev-minor">minor</span> Factory programs differ in level by about 16 dB: The artifact&#039;s own measured record artifact/evidence/stage3-browser-check.json reports per-program RMS across the 14 named factory programs ranging from -32.57 dBFS (&#039;Grand Concert&#039;, low register) to -16.19 dBFS (&#039;Sync Glide Lead&#039;, high register). Every program sounds and none clips, but switching programs in performance produces level jumps a player would have to ride with the Master Level knob.</li></ol>
+    </section>
+
+    <section>
+      <h3>Technical gate</h3>
+      <p class="gate gate-pass">Passed</p>
+      <table>
+        <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+        <tbody><tr><td>test</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>typecheck</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>lint</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>build</td><td>Pass</td><td>Passed (lockdown)</td></tr><tr><td>Built phase artifact</td><td>Pass</td><td>dist/index.html present</td></tr><tr><td>Lint covers candidate sources</td><td>Pass</td><td>Lint reported the probe at src/__stagebench_lint_coverage_probe.tsx, so the script covers the candidate&#039;s own sources (lockdown)</td></tr></tbody>
+      </table>
+    </section>
+
+    <details>
+      <summary>Criterion ratings and evidence</summary>
+      
+        <section class="criteria-group">
+          <h3>Sound</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Distinct engine character</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Same note (C4, pointer at 0.7 key depth) rendered through a destination tap and FFT&#039;d in a fresh page per engine: piano (Salamander) centroid 788 Hz, H2-dominant, 40 ms attack, 860 ms to -20 dB; organ B3 centroid 766 Hz, H1-dominant with energy only at the 1/5/8 drawbar partials, 20 ms attack; organ Vox centroid 2681 Hz; organ Pipe 1 centroid 1904 Hz with slow speech; synth saw centroid 944 Hz. Not one engine relabelled.</li><li>Synth waveform identity measured: Saw harmonics 1, 0.506, 0.415, 0.440, 0.400, 0.154 vs Square 1, 0.0004, 0.412, 0.0005, 0.403, 0.0002 — odd-only, as a square must be. LP24 at the lowest setting rolls the same note to 1, 0.650, 0.059, 0.013, 0.004.</li><li>Organ drawbars drive the audible spectrum, not a preset: 888000000 renders centroid 241 Hz with harmonics 1, 0.0006, 0.0027, 0.0004, 0; 008888888 renders centroid 1110 Hz with 1, 0.840, 0.648, 0.472, 0.427, 0.464.</li><li>Source confirms three separate engines: artifact/src/audio/organ.ts builds a per-model PeriodicWave registration (FOOTAGE harmonics, Farf register table, Vox rank mixtures, pipe flute/principal spectra) with B3 percussion and key click; artifact/src/audio/piano.ts plays bundled recordings; artifact/src/audio/synthVoice.ts runs oscillators (incl. computed hard-sync Fourier series, multi/super detune, FM) into drive, filter and three envelopes. No organ or synth audio file is bundled (inputs/verification.json: 300 files, all piano/EP packs).</li><li>B3 percussion is a real third-harmonic transient: with percussion on + harmonic third the same note peaks at -8.3 dBFS with H3 dominant (1.0) versus -16.7 dBFS and H1 dominant with percussion off.</li><li>Harness record artifact/evidence/stage3-audio.json: 19/19 notes sounding, mean tuning error 0.3 cents, 0 clicks, 10/10 chord tones, median latency 0.2 ms.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Effects &amp; routing integration</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Organ inherits the shared chain, measured: with FX focus organ, Delay tempo at minimum, feedback up and mix full wet, the organ note no longer appears dry — the whole note is displaced to ~1.5 s and repeats at ~3.0 s (envelope .. x30, -42 -25 -26 -27 -35 -88, .. x24, -41 -25 -27). With Reverb instead, the organ tail decays smoothly -29 -&gt; -121 dB over 1.75 s; bypassed it is digital silence 60 ms after note-off.</li><li>Synth and piano inherit the same chain: synth with Reverb on measures -79.9 dB in the last second versus -240 dB (all-zero) bypassed; synth Mod 1 at full amount produces periodic amplitude modulation across the hold; the shared Rotary applied to the organ produces a repeating ~3 dB ripple across a 2 s hold.</li><li>artifact/src/audio/mixer.ts builds six buses (piano A/B, organ, synth A/B/C) each as timbre EQ (piano only) -&gt; Mod 1 -&gt; Mod 2 -&gt; Delay -&gt; Amp/EQ -&gt; Comp -&gt; Reverb -&gt; layer level -&gt; direct or send; one shared Rotary; one master gain -&gt; soft-clip WaveShaper limiter -&gt; context.destination. artifact/src/instrument/controller.ts feeds the organ into mixer.layerInput(ORGAN_BUS) and the synth into layerInput(SYNTH_BUS+i).</li><li>FX focus is per section and reported truthfully: pressing fx-focus-organ then fx-delay-on reads &#039;FX organ Delay on&#039;; fx-focus-synth gives &#039;FX synth B Delay on&#039;; fx-focus-piano gives &#039;FX B Delay on&#039;. Group and global modes exist on the panel (PIANO GROUP, SYNTH GROUP, GLOBAL badges on Delay/Comp/Reverb).</li><li>Harness record stage3-audio.json environment: audioContexts 1, contextsWithSignal 1, extraAudioContexts 0, clippedMs 0, chord peak -7.17 dBFS, overall peak -4.15 dBFS — everything passes one master path without clipping.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Musical quality under load (measured)</strong> <span class="pill-computed">harness-measured</span></td>
+      <td><ul class="measurements"><li><code>latencyMs</code> <span>0.2</span> <b>100</b></li><li><code>chordTonesHeard</code> <span>10</span> <b>100</b></li><li><code>clippedMs</code> <span>0</span> <b>100</b></li><li><code>clicks</code> <span>0</span> <b>100</b></li><li><code>notesSounding</code> <span>19</span> <b>100</b></li><li><code>tuningErrorCents</code> <span>0.3</span> <b>100</b></li></ul></td>
+      <td>100</td>
+      <td><ul><li>latencyMs = 0.2 → 100</li><li>chordTonesHeard = 10 of 10 → 100</li><li>clippedMs = 0 → 100</li><li>clicks = 0 → 100</li><li>notesSounding = 19 of 19 → 100</li><li>tuningErrorCents = 0.3 → 100</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+        <section class="criteria-group">
+          <h3>Playability &amp; control</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Program &amp; state round-trip</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Full-state round trip measured: a deterministic pass randomised every one of the 146 panel controls, then Store -&gt; go to another program -&gt; return. Snapshotting aria-valuenow / aria-pressed / selector description for all 146 controls gave 0 differences.</li><li>Dirty flag is truthful: the program OLED reads &#039;PROG 1.1 · 120 BPM&#039; at rest, gains &#039;E&#039; (&#039;PROG 1.1 E · 120 BPM&#039;) on the first edit, and loses it after Store (&#039;Stored &quot;Grand Concert&quot; to 1.1&#039;).</li><li>Edit-discard on program change verified: with Organ model edited to Vox and &#039;E&#039; showing, leaving to 1.3 and returning to 1.1 restores model B3 and clears &#039;E&#039;. Shift+Solo then reports &#039;Undo: discarded edits restored&#039; and brings Vox and &#039;E&#039; back.</li><li>Live slots auto-store and survive a reload: in Live Mode, changing Organ model to Farf and reloading the page restores &#039;LIVE 1 · 120 BPM / Live 1 / Organ Farf&#039; with organ-on still true.</li><li>Store As with naming works end to end: Shift+Store opens &#039;STORE AS&#039; (dial changes a character, page buttons move, 1 inserts, 2 deletes), then Store moves to &#039;STORE TO ... STORE ok · EXIT cancel&#039;.</li><li>After a full page reload only 9 of 146 controls differ, and all nine are legitimately outside program state: pitch-stick, master-level, the three synth display dials, synth-osc-pitch (a display page), and the three spec-excluded decorative controls (organ-preset, preset-organ, fx-delay-effect).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Performance controls &amp; bindings</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>artifact/evidence/stage3-control-audit.md, generated from the running binding table: 146 controls, 137 bound, 1 bound with a documented limit, 8 excluded, 0 unaccounted. The 8 excluded plus the 1 limited exactly match the excluded lists in inputs/specs/nord-stage-4.{organ,synth,programs,effects}.json, and the app lists them under &#039;About &amp; credits&#039; (data-testid=&quot;unsupported&quot;).</li><li>Pitch stick measured: with the organ on 16&#039; only, the fundamental moves 130.5 Hz -&gt; 146.7 Hz at full deflection — exactly +2 semitones, matching the PSTICK range in src/audio/organ.ts.</li><li>Modulation wheel morph measured on factory program 2.6 &#039;Wheel Morph Demo&#039;: spectral centroid 267 Hz at wheel 0 -&gt; 1536 Hz at wheel 127 -&gt; 268 Hz back at 0. Manual assignment also works: latch Morph Wheel, move Filter Freq, and the panel reports &#039;Wheel morph: Synth A filter freq 3.5 to 10&#039; then &#039;Wheel morph assign done&#039;.</li><li>Sustain pedal from the computer keyboard measured: with Space held, a 150 ms note still reads -25.9 dB 1.2 s later; with the pedal up the same note is digital silence (-240 dB) in the same window. A Control pedal slider (0-127, aria-label &#039;Control pedal&#039;) and a Sustain pedal button sit in the page chrome.</li><li>Computer-keyboard input reaches the engine: dispatching KeyA keydown renders -16.0 dBFS peak. Live Mode switches the display header to &#039;LIVE 1&#039; and its slot edits persist.</li><li>Documented limitation (from the artifact&#039;s own audit, reproduced here): a mouse cannot hold a morph button while turning another control, so the app substitutes a double-tap latch (&#039;Hold Wheel, or double-tap to latch&#039;).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Cross-system workflows</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Transpose reaches a synthesized engine exactly: organ with only the 16&#039; drawbar up renders 131.9 Hz on key 60; with Transpose +2 the same key renders 146.7 Hz (D3, expected 146.83) — two semitones, measured by FFT peak.</li><li>Split routes different keys to different engines: factory 1.4 &#039;Bass &amp; Keys Split&#039; renders key 36 at a 32.3 Hz fundamental (centroid 56 Hz) and key 76 at 659.5 Hz (centroid 759 Hz, Rhodes Mk I per the OLED).</li><li>Split editing is complete: 11 split-point LEDs render above the keybed at notes 36, 41, 48, 53, 60, 65, 72, 77, 84, 89, 96 with only the active one lit (60 for &#039;Split C4&#039;); holding Split opens &#039;SPLIT / Low Off / &gt;Mid C4 Off / High Off / 1 Off 2 ±6 3 ±12 4 On/Off&#039; — three points, four zones, the documented crossfades.</li><li>Panic across all three engines: with five computer-keyboard keys held and organ + piano + synth A all on, output measures -14.8 dB RMS / -3.6 dB peak; Shift+Transpose reports &#039;Panic: all notes off&#039; and the last 300 ms of the following window is exactly all-zero (-240 dB), with every key indicator cleared.</li><li>Scenes toggle layer enables only, not sound parameters — artifact/src/state/scenes.ts swaps the seven layer on-flags (piano A/B, organ A/B, synth A/B/C) and nothing else; the panel reports &#039;Layer Scene II&#039; and the OLED shows &#039;Scene II&#039;.</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+        <section class="criteria-group">
+          <h3>Feature completeness</h3>
+          <table class="criteria-table">
+            <thead><tr><th>Criterion</th><th>Rating</th><th>Score</th><th>Evidence</th></tr></thead>
+            <tbody>
+    <tr>
+      <td><strong>Organ system</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>All nine drawbars exist as drawbar controls (organ-drawbar-1..9, labelled 16&#039;, 5⅓&#039;, 8&#039;, 4&#039;, 2⅔&#039;, 2&#039;, 1⅗&#039;, 1⅓&#039;, 1&#039;) with numbered 1-8 LED ladders, and they drive the rendered spectrum: 888000000 -&gt; centroid 241 Hz, 008888888 -&gt; centroid 1110 Hz (harmonics above).</li><li>Six models reachable and measurably different (organ-model cycles B3, Vox, Farf, Pipe 1, Pipe 2, B3 Bass): Vox centroid 2681 Hz vs B3 766 Hz vs Pipe 1 1904 Hz on the same note; artifact/evidence/stage3-browser-check.json organModels records a distinct db/brightness/peak triple for each of the six.</li><li>Percussion is a real single-triggered transient with the three documented switches: percussion on + third makes H3 dominant at -8.3 dBFS vs -16.7 dBFS off; src/audio/organ.ts gates it on &#039;rested or struck together&#039;, with soft (0.055 vs 0.11 peak) and fast (0.07 s vs 0.24 s decay) settings.</li><li>Key click, scanner vibrato and chorus are implemented, not faked: src/audio/organ.ts adds a 6 ms bandpassed noise burst per key on tonewheel models (0.2x rate, note-tracked band for pipe speech), and routes each layer through an LFO-modulated delay line (VIBRATO_DEPTH 0.11/0.22/0.36 ms at 6.9 Hz) with the chorus settings mixing dry at 0.65; pipes get a celeste detune of 4/8/14 cents instead.</li><li>Rotary has a separate treble horn and bass rotor with different rates and acceleration (src/audio/effects/rotary.ts: slow 0.83/0.67 Hz, fast 6.7/5.8 Hz, stop mode, horn ramp faster than the bass rotor), a morphable speed, and drive; routed from the organ bus it produces a repeating ~3 dB ripple across a 2 s hold.</li><li>The only organ control the specs exclude (Preset/Drawbar Live and drawbar sync) is the only one listed unsupported; everything else in nord-stage-4.organ.json &#039;required&#039; is present and bound.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Synth system</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>The waveform list in src/state/sound.ts is exactly the spec&#039;s requiredWaveforms — Sine, Triangle, Saw, Square, Pulse 33, Pulse 10, White Noise (Pure); Sync Saw, Sync Square (Sync); Multi Saw, Multi Saw 8ve (Multi); Super Saw, Super Square (Super); FM 2-op (FM-H) — and WAVE_CATEGORY maps each to its spec category.</li><li>Measured distinctness: Saw harmonics 1, 0.506, 0.415, 0.440, 0.400 vs Square 1, 0.0004, 0.412, 0.0005, 0.403 (odd-only) on the same note; stage3-browser-check.json synthSources records a distinct db/brightness/peak for each waveform in the list.</li><li>Filter: LP12/LP24/HP/BP selectable (readout &#039;Synth A filter: LP12&#039;); cutoff tracks the panel live (synth OLED reads &#039;Poly · LP24 30Hz&#039; at minimum and &#039;Poly · LP24 18910Hz&#039; at maximum) and at the low setting the harmonics roll to 1, 0.650, 0.059, 0.013, 0.004. src/audio/synthVoice.ts implements keyboard tracking (trackedCutoff), resonance and a four-step tanh drive shaper.</li><li>Three envelopes, LFO and voice modes are all bound and reported: &#039;Synth A filter envelope: dials set attack, decay, release&#039;, &#039;Synth A amp envelope: ...&#039;, &#039;Synth A oscillator envelope: ...&#039;, &#039;Synth A LFO: Saw down&#039;, &#039;Synth A LFO to Osc pitch&#039;, &#039;Synth A voice: Mono&#039; / &#039;Legato&#039;, &#039;Synth A glide 100%&#039;, &#039;Synth A vibrato: Wheel&#039;. Unison 3 raises the same note from -15.9 to -8.2 dBFS peak with a detuned stack.</li><li>Arpeggiator is deterministic and complete: src/audio/arp.ts is a pure arpStep over modes (Up/Down/Up-Down/Random/Poly/Gate), range (rangeOctaves 1-4) and master-clock or free rate (arpBpm 40-400); the panel reports &#039;Synth A arp rate 400 BPM&#039;, &#039;Synth A arpeggiator mode: Poly&#039;, &#039;Synth A arp range 3 octave(s)&#039;, &#039;Synth A keyboard hold on&#039;.</li><li>The one shortfall is declared, not hidden: synth-mode is locked to Analog (&#039;Samples mode and Extern are not offered&#039;) — Extern is spec-excluded and Samples mode is spec-optional.</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Layers, splits, scenes &amp; morphs</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>Seven layers exist with independent enable/level/octave/focus controls (piano A/B, organ A/B, synth A/B/C), and the lamps follow them: enabling organ + percussion + synth A + piano B took the lit-lamp count from 66 to 73 of 220, adding rotary-active, organ-on, organ-a-on, organ-perc-on, piano-b-on, synth-on, synth-a-on and moving the FX focus lamp from fx-focus-a to fx-focus-b.</li><li>Splits: 11 split-point LEDs at the documented notes with the active one lit, a split edit page with Low/Mid/High points and Off/±6/±12 crossfades and four zones, and measured routing (key 36 -&gt; 32.3 Hz bass, key 76 -&gt; 659.5 Hz Rhodes on factory 1.4).</li><li>Scenes toggle only the layer enable flags (src/state/scenes.ts toggleScene swaps the seven flags and preserves every sound parameter), exactly as the spec requires.</li><li>Morph sources reach their destinations, measured: the mod wheel sweeps factory 2.6&#039;s centroid 267 -&gt; 1536 -&gt; 268 Hz; the Control pedal is a bound 0-127 slider; the A.T. button is correctly listed unsupported because the specs exclude aftertouch as a morph source.</li><li>Morph assignment and clearing are on the panel (MORPH ASSIGN: WHEEL / A.T. / CTRLPED with CLEAR MORPH) and the assignment range is reported (&#039;Wheel morph: Synth A filter freq 3.5 to 10&#039;).</li></ul></td>
+    </tr>
+    <tr>
+      <td><strong>Programs &amp; Live Mode</strong></td>
+      <td>4/4</td>
+      <td>100</td>
+      <td><ul><li>32 slots as 4 pages of 8, driven three ways in the running build: Program 5 -&gt; &#039;1.5 Super Saw Lead&#039;, Page right -&gt; &#039;2.5 Upright &amp; Strings&#039;, Program 2 -&gt; &#039;2.2 Pulse Arp&#039;, dial +4 -&gt; &#039;2.6 Wheel Morph Demo&#039;.</li><li>Numeric list view works: Program View shows &#039;PROGRAM LIST / 2.4 FM Bells / 2.5 Upright &amp; Strings / &gt;2.6 Wheel Morph Demo / 2.7 Init 2.7 / 2.8 Init 2.8&#039; with the dial selecting, and toggles back to the program page.</li><li>Store and Store As both complete: hold Store -&gt; &#039;STORE TO / Grand Concert / &gt;1.1 Grand Concert / STORE ok · EXIT cancel&#039;; Shift+Store -&gt; &#039;STORE AS&#039; with dial/page/insert/delete naming (verified by renaming &#039;Grand Concert&#039; to &#039;Guand Concert&#039;).</li><li>Eight Live slots auto-store and persist: Live Mode shows &#039;LIVE 1 · 120 BPM&#039;, an edit there needs no Store, and a full page reload comes back in Live Mode with the edit intact.</li><li>Panel navigation is complete: 8 program buttons with LEDs and page legends, PAGE/CAT, BANK, LIVE MODE, LAYER SCENE II, SHIFT/EXIT and PROG VIEW all render in the program section and all report state.</li></ul></td>
+    </tr></tbody>
+          </table>
+        </section>
+    </details>
+  </section>
+  </main>
+  <footer>Academic UI/audio reconstruction benchmark · Not affiliated with Nord Keyboards.</footer>
+</body>
+</html>
