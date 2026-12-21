@@ -1,0 +1,1875 @@
+{
+  "$schema": "https://stagebench.local/schemas/implementation-details.schema.json",
+  "version": 1,
+  "phase": 3,
+  "audio": {
+    "strategy": "One AudioContext. Piano: six types on two layers; Grand, Upright and Electric are recorded sample sets (Salamander Grand V3; Upright Piano KW; Rhodes Mark I, Wurlitzer EP200 and, as a second Grand model, Yamaha CP80), Clav, Digital and Misc are synthesized at run time. Organ (B3, B3 Bass, Vox, Farf, Pipe 1, Pipe 2) and the three-layer Synth are synthesized entirely by the app; no organ or synth audio file is bundled and the pack's pipe-organ recordings are not used. Six effect buses (two piano, one organ, three synth), each with Mod 1, Mod 2, Delay, Amp/EQ/Filter, Compressor and Reverb, an optional shared Rotary, one master gain and soft-knee limiter.",
+    "generatedSources": [
+      {
+        "name": "Tonewheel, transistor and pipe organ",
+        "description": "src/audio/organ.ts: additive synthesis with periodic waves per model and drawbar registration, synthesized percussion, key click and pipe chiff, delay-line vibrato/chorus. Not recordings."
+      },
+      {
+        "name": "Synth oscillators and noise",
+        "description": "src/audio/synthVoice.ts: oscillators, periodic waves, FM, computed white noise and envelopes built from Web Audio nodes at run time. Not recordings."
+      },
+      {
+        "name": "Clavinet and harpsichord",
+        "description": "src/audio/synth.ts: plucked-string (Karplus-Strong) synthesis rendered into buffers at run time. Not recordings."
+      },
+      {
+        "name": "Digital pianos",
+        "description": "src/audio/synth.ts: two-operator FM and additive synthesis rendered into buffers at run time. Not recordings."
+      },
+      {
+        "name": "Marimba and vibraphone",
+        "description": "src/audio/synth.ts: modal (struck-bar) synthesis rendered into buffers at run time. Not recordings."
+      },
+      {
+        "name": "Reverb impulse responses",
+        "description": "src/audio/effects/reverb.ts: seeded, filtered, decaying noise (and dispersive echoes for Spring) computed at run time. Not recordings of rooms."
+      },
+      {
+        "name": "Fallback tone",
+        "description": "src/audio/voice.ts: oscillators with a decaying envelope, used while or if a sample set is unavailable. Not a recording."
+      }
+    ],
+    "sampleSources": [
+      {
+        "id": "salamander-grand-v3",
+        "name": "Salamander Grand Piano V3",
+        "source": "Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/grand/salamander-grand-v3/ (upstream: https://github.com/sfzinstruments/SalamanderGrandPiano at 3382bf9496bb)",
+        "license": "CC-BY-3.0",
+        "attribution": "Salamander Grand Piano V3 by Alexander Holm, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://archive.org/details/SalamanderGrandPianoV3"
+      },
+      {
+        "id": "upright-piano-kw",
+        "name": "Upright Piano KW",
+        "source": "Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/upright/upright-piano-kw/ (upstream: https://github.com/freepats/upright-piano-KW at 570f6c60ed2e)",
+        "license": "CC0-1.0",
+        "attribution": "Upright Piano KW by Gonzalo and Roberto, FreePats project, CC0 1.0 (public domain dedication). Source: https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html"
+      },
+      {
+        "id": "greg-sullivan-e-pianos",
+        "name": "Greg Sullivan's E-Pianos",
+        "source": "Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/electric/greg-sullivan-e-pianos/ (upstream: https://github.com/sfzinstruments/GregSullivan.E-Pianos at 8c3e581acda3)",
+        "license": "CC-BY-3.0",
+        "attribution": "Wurlitzer EP200, Hohner Pianet T, and Yamaha CP80 samples by Greg Sullivan (http://www.sullivang.net/), licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://github.com/sfzinstruments/GregSullivan.E-Pianos"
+      },
+      {
+        "id": "learman-rhodes-gm",
+        "name": "Rhodes Mark I, GM version (Discord SFZ GM Bank)",
+        "source": "Stagebench sample pack stagebench-raw-samples@2.0.0, inputs/samples/electric/learman-rhodes-gm/ (upstream: https://github.com/sfzinstruments/Discord-SFZ-GM-Bank at 7a9c478fe331)",
+        "license": "CC0-1.0",
+        "attribution": "Rhodes Mark I samples (jRhodes GM version) by Jeff Learman, CC0 1.0 (public domain dedication). Source: https://github.com/sfzinstruments/Discord-SFZ-GM-Bank"
+      }
+    ],
+    "files": [
+      {
+        "path": "public/samples/grand/Ds1v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#1v3.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds1v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#1v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds1v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#1v10.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds1v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#1v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs1v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#1v3.flac",
+        "processing": "lead-in trimmed at 16 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs1v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#1v7.flac",
+        "processing": "lead-in trimmed at 16 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs1v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#1v10.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs1v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#1v13.flac",
+        "processing": "lead-in trimmed at 14 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A1v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A1v3.flac",
+        "processing": "lead-in trimmed at 3 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A1v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A1v7.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A1v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A1v10.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A1v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A1v13.flac",
+        "processing": "lead-in trimmed at 4 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C2v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C2v3.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C2v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C2v7.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C2v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C2v10.flac",
+        "processing": "lead-in trimmed at 7 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C2v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C2v13.flac",
+        "processing": "lead-in trimmed at 7 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds2v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#2v3.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds2v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#2v7.flac",
+        "processing": "lead-in trimmed at 5 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds2v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#2v10.flac",
+        "processing": "lead-in trimmed at 6 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds2v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#2v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs2v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#2v3.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs2v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#2v7.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs2v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#2v10.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs2v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#2v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A2v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A2v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A2v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A2v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A2v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A2v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A2v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A2v13.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 8 s, 2.8 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C3v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C3v3.flac",
+        "processing": "lead-in trimmed at 16 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C3v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C3v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C3v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C3v10.flac",
+        "processing": "lead-in trimmed at 13 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C3v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C3v13.flac",
+        "processing": "lead-in trimmed at 13 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds3v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#3v3.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds3v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#3v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds3v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#3v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds3v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#3v13.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs3v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#3v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs3v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#3v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs3v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#3v10.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs3v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#3v13.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A3v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A3v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A3v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A3v7.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A3v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A3v10.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A3v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A3v13.flac",
+        "processing": "lead-in trimmed at 13 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C4v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C4v3.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C4v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C4v7.flac",
+        "processing": "lead-in trimmed at 14 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C4v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C4v10.flac",
+        "processing": "lead-in trimmed at 14 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C4v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C4v13.flac",
+        "processing": "lead-in trimmed at 13 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds4v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#4v3.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds4v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#4v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds4v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#4v10.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds4v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#4v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs4v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#4v3.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs4v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#4v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs4v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#4v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs4v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#4v13.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A4v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A4v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A4v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A4v7.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A4v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A4v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A4v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A4v13.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 6.5 s, 2.3 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C5v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C5v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C5v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C5v7.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C5v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C5v10.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C5v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C5v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds5v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#5v3.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds5v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#5v7.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds5v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#5v10.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds5v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#5v13.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs5v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#5v3.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs5v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#5v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs5v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#5v10.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs5v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#5v13.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A5v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A5v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A5v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A5v7.flac",
+        "processing": "lead-in trimmed at 6 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A5v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A5v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A5v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A5v13.flac",
+        "processing": "lead-in trimmed at 17 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C6v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C6v3.flac",
+        "processing": "lead-in trimmed at 17 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C6v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C6v7.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C6v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C6v10.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C6v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C6v13.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds6v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#6v3.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds6v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#6v7.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds6v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#6v10.flac",
+        "processing": "lead-in trimmed at 8 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds6v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#6v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 4.5 s, 1.6 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs6v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#6v3.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs6v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#6v7.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs6v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#6v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs6v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#6v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A6v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A6v3.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A6v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A6v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A6v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A6v10.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/A6v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/A6v13.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C7v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C7v3.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C7v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C7v7.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C7v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C7v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/C7v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/C7v13.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds7v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#7v3.flac",
+        "processing": "lead-in trimmed at 11 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds7v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#7v7.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds7v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#7v10.flac",
+        "processing": "lead-in trimmed at 14 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Ds7v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/D#7v13.flac",
+        "processing": "lead-in trimmed at 9 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs7v3.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#7v3.flac",
+        "processing": "lead-in trimmed at 7 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs7v7.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#7v7.flac",
+        "processing": "lead-in trimmed at 12 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs7v10.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#7v10.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/grand/Fs7v13.ogg",
+        "origin": "pack",
+        "packFile": "grand/salamander-grand-v3/Samples/F#7v13.flac",
+        "processing": "lead-in trimmed at 10 ms, cut to 2.5 s, 0.9 s fade-out, +2 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C1vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C1vL.flac",
+        "processing": "lead-in trimmed at 3 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C1vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C1vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds1vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#1vL.flac",
+        "processing": "lead-in trimmed at 4 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds1vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#1vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs1vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#1vL.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs1vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#1vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A1vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A1vL.flac",
+        "processing": "lead-in trimmed at 5 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A1vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A1vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/B1vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/B1vH.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C2vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C2vL.flac",
+        "processing": "lead-in trimmed at 7 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C2vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C2vH.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds2vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#2vL.flac",
+        "processing": "lead-in trimmed at 5 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds2vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#2vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs2vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#2vL.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs2vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#2vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A2vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A2vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/B2vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/B2vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 6 s, 2.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C3vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C3vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.813 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C3vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C3vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds3vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#3vL.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds3vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#3vH.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs3vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#3vL.flac",
+        "processing": "lead-in trimmed at 5 ms, cut to 4.838 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs3vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#3vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A3vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A3vL.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A3vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A3vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.226 s, 1.5 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/B3vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/B3vH.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C4vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C4vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds4vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#4vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.18 s, 1.5 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds4vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#4vH.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 4.924 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs4vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#4vL.flac",
+        "processing": "lead-in trimmed at 4 ms, cut to 5 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs4vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#4vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.193 s, 1.5 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A4vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A4vL.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 2.133 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A4vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A4vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.949 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/B4vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/B4vH.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 3.415 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C5vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C5vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C5vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C5vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.46 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds5vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#5vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.83 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds5vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#5vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.148 s, 1.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs5vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#5vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.886 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs5vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#5vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.957 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A5vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A5vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.594 s, 0.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A5vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A5vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.829 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/B5vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/B5vH.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 2.688 s, 0.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C6vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C6vL.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 2.199 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C6vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C6vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.2 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds6vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#6vL.flac",
+        "processing": "lead-in trimmed at 3 ms, cut to 1.056 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds6vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#6vH.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 1.825 s, 0.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs6vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#6vL.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 1.081 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs6vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#6vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.246 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A6vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A6vL.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 0.794 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/A6vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/A6vH.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 1.241 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/B6vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/B6vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.025 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C7vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C7vL.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 0.618 s, 0.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/C7vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/C7vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.781 s, 0.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds7vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#7vL.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 0.78 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Ds7vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/D#7vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.698 s, 0.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs7vL.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#7vL.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.595 s, 0.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/upright/Fs7vH.ogg",
+        "origin": "pack",
+        "packFile": "upright/upright-piano-kw/samples/F#7vH.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.658 s, 0.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/a1pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/a1pp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.41 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/a1mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/a1mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.791 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/a1f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/a1f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.471 s, 1.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/a1ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/a1ff.flac",
+        "processing": "lead-in trimmed at 4 ms, cut to 5.569 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/c2f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/c2f.flac",
+        "processing": "lead-in trimmed at 5 ms, cut to 4.919 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/c2ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/c2ff.flac",
+        "processing": "lead-in trimmed at 3 ms, cut to 5.172 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/e2mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/e2mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.193 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/f2f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/f2f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.675 s, 1.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/f2ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/f2ff.flac",
+        "processing": "lead-in trimmed at 2 ms, cut to 5.44 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab2pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab2pp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.775 s, 1.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/a2mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/a2mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.343 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/b2f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/b2f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.836 s, 1.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/b2ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/b2ff.flac",
+        "processing": "lead-in trimmed at 3 ms, cut to 3.837 s, 1.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/eb3pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/eb3pp.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 2.38 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/eb3mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/eb3mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.162 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/e3f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/e3f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.355 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/e3ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/e3ff.flac",
+        "processing": "lead-in trimmed at 6 ms, cut to 2.903 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab3pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab3pp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.003 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab3mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab3mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.641 s, 0.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab3f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab3f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.474 s, 0.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab3ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab3ff.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.185 s, 1.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db4pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db4pp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.99 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db4mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db4mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.061 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db4f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db4f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.191 s, 0.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db4ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db4ff.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.857 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/e4ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/e4ff.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 2.541 s, 0.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/gb4mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/gb4mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.469 s, 0.5 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/g4pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/g4pp.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 0.937 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/g4ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/g4ff.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.76 s, 0.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab4f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab4f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.699 s, 0.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/b4mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/b4mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.768 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db5pp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db5pp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.348 s, 0.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db5mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db5mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.045 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db5f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db5f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.79 s, 0.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db5ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db5ff.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.509 s, 0.5 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/g5mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/g5mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.655 s, 0.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/g5f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/g5f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.936 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/g5ff.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/g5ff.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.807 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db6mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db6mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.231 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/db6f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/db6f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.078 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab6mp.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab6mp.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 0.82 s, 0.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/wurlitzer/ab6f.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/Wurlitzer EP200/Samples/ab6f.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.042 s, 0.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/027-Ds1-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/027-D#1-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.261 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/027-Ds1-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/027-D#1-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/027-Ds1-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/027-D#1-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/027-Ds1-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/027-D#1-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/034-As1-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/034-A#1-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.797 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/034-As1-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/034-A#1-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.795 s, 2.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/035-B1-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/035-B1-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/035-B1-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/035-B1-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/042-Fs2-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/042-F#2-PP.flac",
+        "processing": "lead-in trimmed at 1 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/042-Fs2-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/042-F#2-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/042-Fs2-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/042-F#2-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/042-Fs2-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/042-F#2-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/046-As2-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/046-A#2-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/046-As2-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/046-A#2-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/046-As2-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/046-A#2-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 7 s, 2.4 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/050-D3-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/050-D3-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/050-D3-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/050-D3-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/050-D3-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/050-D3-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/050-D3-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/050-D3-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/053-F3-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/053-F3-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/053-F3-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/053-F3-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/053-F3-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/053-F3-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/057-A3-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/057-A3-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.471 s, 1.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/057-A3-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/057-A3-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/057-A3-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/057-A3-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/057-A3-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/057-A3-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/060-C4-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/060-C4-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/060-C4-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/060-C4-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/060-C4-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/060-C4-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/063-Ds4-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/063-D#4-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/063-Ds4-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/063-D#4-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/063-Ds4-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/063-D#4-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/063-Ds4-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/063-D#4-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/065-F4-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/065-F4-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.843 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/065-F4-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/065-F4-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/065-F4-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/065-F4-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/065-F4-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/065-F4-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/068-Gs4-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/068-G#4-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.821 s, 1.3 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/068-Gs4-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/068-G#4-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 4.913 s, 1.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/068-Gs4-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/068-G#4-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.284 s, 1.8 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/068-Gs4-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/068-G#4-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 5.5 s, 1.9 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/072-C5-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/072-C5-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/072-C5-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/072-C5-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/072-C5-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/072-C5-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/072-C5-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/072-C5-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/076-E5-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/076-E5-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/076-E5-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/076-E5-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/076-E5-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/076-E5-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.496 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/080-Gs5-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/080-G#5-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/080-Gs5-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/080-G#5-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2.881 s, 1.0 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/080-Gs5-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/080-G#5-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/080-Gs5-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/080-G#5-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.345 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/082-As5-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/082-A#5-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/082-As5-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/082-A#5-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/082-As5-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/082-A#5-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/085-Cs6-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/085-C#6-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/085-Cs6-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/085-C#6-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/085-Cs6-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/085-C#6-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/085-Cs6-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/085-C#6-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/088-E6-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/088-E6-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/088-E6-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/088-E6-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.218 s, 1.1 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/088-E6-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/088-E6-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 3.5 s, 1.2 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/091-G6-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/091-G6-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/091-G6-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/091-G6-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/091-G6-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/091-G6-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/091-G6-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/091-G6-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/095-B6-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/095-B6-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/095-B6-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/095-B6-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/095-B6-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/095-B6-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/097-Cs7-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/097-C#7-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/097-Cs7-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/097-C#7-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/097-Cs7-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/097-C#7-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/097-Cs7-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/097-C#7-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/102-Fs7-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/102-F#7-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/102-Fs7-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/102-F#7-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/102-Fs7-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/102-F#7-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/102-Fs7-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/102-F#7-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/107-B7-PP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/107-B7-PP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/107-B7-MP.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/107-B7-MP.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 1.624 s, 0.6 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/107-B7-F.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/107-B7-F.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/cp80/107-B7-FF.ogg",
+        "origin": "pack",
+        "packFile": "electric/greg-sullivan-e-pianos/CP80/Samples/107-B7-FF.flac",
+        "processing": "lead-in trimmed at 0 ms, cut to 2 s, 0.7 s fade-out, +0 dB, 44.1 kHz, Ogg Vorbis q4"
+      },
+      {
+        "path": "public/samples/rhodes/F1.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_029__F1_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/B1.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_035__B1_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/E2.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_040__E2_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/A2.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_045__A2_3.wav",
+        "processing": "lead-in of 2 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/D3.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_050__D3_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/G3.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_055__G3_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/B3.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_059__B3_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/D4.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_062__D4_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/F4.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_065__F4_3.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/B4.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_071__B4_4.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/E5.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_076__E5_4.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/A5.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_081__A5_4.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/D6.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_086__D6_4.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/G6.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_091__G6_4.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      },
+      {
+        "path": "public/samples/rhodes/C7.flac",
+        "origin": "pack",
+        "packFile": "electric/learman-rhodes-gm/Discord GM/Melodic/005-Electric Piano 1/A_096__C7_4.wav",
+        "processing": "lead-in of 0 ms trimmed, losslessly re-encoded as FLAC; the author's sustain loop is played at runtime"
+      }
+    ],
+    "notes": [
+      "Files are cuts of single recordings; nothing is pitch-shifted, time-stretched or layered on disk. Tuning and loudness are measured by the build script and compensated at playback.",
+      "Attribution for the CC BY sources is shown in the app under \"About & credits\".",
+      "Organ and synth sound is generated at run time; the pipe-organ recordings in the pack are not used."
+    ]
+  }
+}
