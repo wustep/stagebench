@@ -1,0 +1,241 @@
+{
+  "rubricVersion": "3.0.0",
+  "runId": "claude-opus-5-6",
+  "stage": 3,
+  "evaluator": "Stagebench blind evaluator (Claude Opus 5)",
+  "evaluatorModel": "claude-opus-5",
+  "evaluatedAt": "2026-12-22T03:05:00Z",
+  "summary": "A complete, measured-correct Stage 4. Geometry is essentially exact (aspect 3.09512 vs 3.0951, deck 0.5398 vs 0.54, 73/43/30 keys all inside the keybed, black-key height 0.6100, 5/5 reference colours within deltaE 1.5-3.8), 33/33 section landmarks render in their own section, all 146 panel controls pass a 5x5 elementFromPoint hit test, and no forbiddenDetection rule fires. Rendered audio from build/ shows three genuinely different engines: a decaying sampled grand, six organ voicings (B3 centroid 993 Hz flat-sustain, Vox 3368 Hz, Farf 548 Hz, Pipe 1/2 from the pack) and a synth whose five waveform categories, four filter types and three envelopes all measurably differ. Every engine inherits one effect chain on one AudioContext; rotary measured at 0.63 Hz slow / 5.58 Hz fast with an audible ramp. Programs, Live slots, splits, scenes, morphs, transpose (+5 st measured) and Panic all behave. Only nits: the six section plates tile 96.9% of the chassis (organ 0.1887 vs 0.20) and the smallest legends need the zoom view.",
+  "categories": [
+    {
+      "id": "sound",
+      "criteria": [
+        {
+          "id": "distinctEngines",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Rendered C4 from the served build/ (audio tapped at the app's own context.destination, 44.1 kHz): piano Grand decays -26.2 -> -111.5 dB over 1.7 s with H2 dominant and centroid 962 Hz; organ B3 holds flat at ~-32 dB while the key is down with H1 dominant plus H5/H8 drawbar bumps, centroid 993 Hz; synth Super Saw gives a 1/n saw series (-6.1, -8.2, -8.6, -14.1 dB) at centroid 866 Hz. Three different envelope and spectral families, not one engine with presets.",
+            "Six organ models measured separately on the same key: B3 centroid 993 Hz, B3 Bass 453 Hz (rolloff -15.9/-20.9/-33.2/-44.6 dB), Vox 3368 Hz with mixture partials strongest at H4/H8/H10, Farf 548 Hz, Pipe 1 1174 Hz (H5 dominant), Pipe 2 2011 Hz. Each is a distinct registration, not a renamed oscillator.",
+            "Source confirms three separate implementations: artifact/src/audio/pianoBus.ts plays decoded pack samples; artifact/src/audio/organBus.ts + organVoicing.ts run continuously-sounding generators that keys connect through drawbar taps (shared tonewheels, foldback [24,114], 3 ms key-click noise, contact bounce, valve waveshaper); artifact/src/audio/synthVoice.ts builds band-limited tables, sync ramps and 2-op FM.",
+            "Synth categories measured distinct: Pure/Sine has H2 at -112 dB; Sync/Sync Saw has a weak fundamental (-29.4 dB) and a formant peak at H4/H5; Multi/Multi Saw -9.8/-9.6/-11.4 dB; Super/Super Square shows odd harmonics only (H2 -93.7 dB); FM-H/FM 2-op peaks at H3."
+          ]
+        },
+        {
+          "id": "routingIntegration",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "window AudioContext count stayed at 1 through piano, organ, synth, rotary and effects activation (probe instrumenting the AudioContext constructor against the served build). artifact/src/audio/soundEngine.ts builds one master gain (0.75 x fader) -> 1/HEADROOM gain -> soft-clip WaveShaper limiter -> single destination; artifact/src/audio/chain.ts lays the six units out in UNIT_ORDER with the rotary slot last.",
+            "Delay measured on two different engines: on piano the tail runs to -52 dB at 1.9 s with periodic repeat bumps versus a dry tail that reaches digital silence by 1.35 s; on synth the dry note ends by 1.0 s and with delay it continues with repeats past 2.0 s. The same chain is inherited, not reimplemented.",
+            "Organ through the shared rotary: dry organ output is exactly mono (L-R RMS difference 0.00000); with Rotary ORGAN on it becomes stereo (0.01247 slow, 0.01368 fast) and amplitude-modulated at 0.63 Hz (slow) and 5.58 Hz (fast), with a half-second recording after a speed change still dominated by the old rate - audible acceleration.",
+            "Global bypass works: with Delay on, pressing the Layer Effects ON button returns the piano tail to the dry monotonic decay (-240 dB by 1.4 s). FX focus follows layer focus - enabling synth layer B moved effects.focus-synth to 'Layer B' and effects.focus-piano to 'Not focused'; holding a focus button sets 'Group'."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playability",
+      "criteria": [
+        {
+          "id": "stateRoundTrip",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Round-trip verified on the served build: set organ drawbar 8' to 0 and synth Filter Freq to 20 Hz, Store (two presses: 'STORE TO 1.1 ... replaces Concert Grand' then confirm), moved to program 1.5 and back - aria-valuetext returned \"8' at 0\" and \"20 Hz\" exactly. A full page reload restored the same values, from localStorage key stage73.program.1 (6644 bytes).",
+            "Dirty flag is truthful: no 'E' badge at load; it appears in the program OLED the moment a drawbar is moved; it clears after Store and after a program change. Changing program away and back discarded the unsaved edit (drawbar returned to 8), matching the documented edit-discard rule.",
+            "Live slots auto-store: in Live Mode an edit wrote stage73.live.1 with no Store press and survived moving to Live 2 and back (drawbar 4' still at 0), while ordinary programs discard.",
+            "artifact/src/state/programs.ts isEdited() compares the current program sound against the stored slot content rather than tracking a flag, so the indicator cannot drift from reality."
+          ]
+        },
+        {
+          "id": "bindings",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "All 146 panel controls in the six sections are operable by pointer and keyboard: a 5x5 elementFromPoint grid at 1440x900 unscrolled resolved to the control or a descendant for 146/146, and keyboard operation works (focusing organ.drawbar-8 and pressing Home moved it 8 -> 0 with aria-valuetext \"8' at 0\").",
+            "Morph assignment reaches audio: Morph Wheel -> piano Layer A level, then full mod wheel dropped the rendered RMS from 0.02189 to 0.00002 (-60 dB); the Control Pedal morph did the same (0.02191 -> 0.00000); Shift + Morph Wheel cleared it (full wheel back to 0.02440).",
+            "Pitch stick, sustain pedal, control pedal, octave shift, KB zone, Live Mode and Shift/Exit are all bound. Computer-keyboard input sounds (pressing 'q' produced RMS 0.06255). Web MIDI is confirmed by the sealed harness record (artifact/evidence/stage3-audio.json: 19/19 notes sounding, latency 0.2 ms).",
+            "artifact/src/hardware/unsupported.ts lists exactly nine controls and a set of second functions as unsupported, and every entry maps to an 'excluded' item in the matching spec (Preset Library, A.T. morph, Section Edit, Monitor/Copy/Paste, Synth Samples/Extern, Delay feedback effects + Analog). No undeclared dead control was found."
+          ]
+        },
+        {
+          "id": "crossSystemWorkflow",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Split routing measured: with Split on at C4 and the piano layer moved up a zone (Shift + Octave Up), C3 rendered digital silence (-240 dB) while C5 still sounded at -28.3 dB; before the zone move both sounded (-26.3 and -28.8 dB). Holding Split opens a page showing LOW/MID/HIGH points, and the dial walked the MID point C4 -> F5 through the eleven documented positions (artifact/src/state/keyboard.ts SPLIT_KEYS = 36,41,48,53,60,65,72,77,84,89,96; CROSSFADES = 0,6,12).",
+            "Transpose measured across the engines: the piano C4 fundamental moved from 261.6 Hz to 349.9 Hz (= F4, +5 semitones) with Transpose on at +5, and back to C4 when switched off.",
+            "Layer Scene I/II hold separate layer-enable sets but share sound parameters: edits made in Scene I (piano B on, organ A off) were absent in Scene II and returned on switching back, while a drawbar set to 0 in Scene I read \"8' at 0\" in Scene II.",
+            "Panic (Shift + Transpose) with piano, organ and synth all sounding on four held keys took the rendered output from -16.2 dB to -53 dB and then to digital silence within ~0.2 s, with the keys still physically down."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "criteria": [
+        {
+          "id": "organSystem",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Nine drawbars (organ.drawbar-16 ... organ.drawbar-1) with live LED ladders: pushing 8' in moved its ladder data-lit from 8 to 0 and the rendered spectrum with it. B3/Vox/Farf/Pipe 1/Pipe 2/B3 Bass each measured a different spectrum (centroids 993 / 3368 / 548 / 1174 / 2011 / 453 Hz), satisfying the spec's 'required-distinct' engines.",
+            "Rotary measured on rendered audio: slow 0.63 Hz, fast 5.58 Hz, with no modulation (detector power 1.1) when the rotary is off and vibrato off; a recording taken straight after a speed change is still dominated by the old rate in its first half and the new one in its second - acceleration, not a switch. Drive, Stop Mode and the ORGAN routing button are all present and bound.",
+            "artifact/src/audio/organBus.ts implements the scanner vibrato as a swept delay line at SCANNER_HZ 6.87 with depths [0, 0.14, 0.30, 0.52] ms and a dry mix for C1-C3 versus V1-V3; percussion (on/soft/fast/third/poly) joins after the vibrato as on the original; key click is 3 ms of noise; contacts of one key close at slightly different moments.",
+            "artifact/src/audio/organVoicing.ts gives each model its own rank table, body and foldback: B3 near-pure tonewheels through a valve waveshaper, Vox divider waves with three mixtures and a soft/bright last drawbar, Farf per-register filters with on/off registers, and Pipe 1/2 voiced from the pack's two registrations (verification.json: 40 vcsl-pipe-organ files, all matching their named recording)."
+          ]
+        },
+        {
+          "id": "synthSystem",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Fourteen waveforms in five categories (artifact/src/state/synth.ts WAVES) with category-correct Osc Ctrl; measured on the build, Sine shows H2 at -112 dB, Sync Saw a -29.4 dB fundamental with a formant peak at H4/H5, Multi Saw a detuned saw series, Super Square odd harmonics only (H2 -93.7 dB), and FM 2-op a carrier peak at H3 with a PARTIAL dial.",
+            "Four filter types measured at 551 Hz cutoff: LP12 centroid 2617 Hz, LP24 2063 Hz (visibly steeper rolloff, H10 -13.0 vs -10.6 dB), HP 5041 Hz with the fundamental 30 dB down, BP 3762 Hz. KBD TRK and DRIVE sit on the same display page; Drive 3 changed the harmonic balance again.",
+            "Arpeggiator is deterministic and clock-locked: at 30 BPM note onsets fell every 0.995 s, at the default 119 BPM every 0.250 s, measured from the rendered envelope of a held three-note chord; Arp/Gate/Poly modes, Range, Direction, KB Sync and MST CLK are all bound.",
+            "Three layers (A/B/C) with their own level faders, zones and effect chains; three envelopes reached through the OLED soft dials exactly as on the hardware (artifact/src/state/bindingsSynth.ts softDials: waveform/pitch/oscEnv/filter/filterEnv/ampEnv/lfo/arp/vibrato pages), LFO with five waves and three destinations, poly/mono/legato, priority, glide, unison and vibrato."
+          ]
+        },
+        {
+          "id": "performanceSystems",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Seven playable layers (two piano, two organ, three synth) each with on/off, focus, level fader with LED ladder and octave shift; artifact/src/state/keyboard.ts PARTS maps each to its own effect chain, with the two organ manuals sharing one chain as the spec requires.",
+            "Splits measured: three editable points over the eleven documented positions giving up to four zones, with crossfades Off/+-6/+-12; moving the piano layer out of the lower zone silenced C3 (-240 dB) while C5 stayed at -28.3 dB.",
+            "Scenes toggle only layer enable state - layer edits made in Scene I were absent in Scene II and restored on return, while a drawbar change made in one scene was visible in the other.",
+            "Morph sources reach their destinations with indicators: the OLED prompts 'Morph wheel: move a control', the target's accessible description becomes \"10.0, wheel to 0.0\", full wheel travel took rendered RMS from 0.02189 to 0.00002, and Shift + the morph button clears the assignment."
+          ]
+        },
+        {
+          "id": "programWorkflows",
+          "scoring": "judged",
+          "rating": 4,
+          "evidence": [
+            "Thirty-two slots as four pages of eight: the page buttons stepped the OLED through 'Page 1 of 4' ... 'Page 3 of 4' with the program name following (1.1 Concert Grand, 2.1 Continental, 3.1 Init 3.1), and the dial browsed within a page (3.3 Init 3.3).",
+            "Store and Store As behave as documented: the first Store press shows 'STORE TO 1.1 Concert Grand - replaces Concert Grand - STORE again, or EXIT' and the second writes it; Shift + Store opens naming (artifact/evidence/stage3-naming.png).",
+            "Live Mode works and auto-stores: entering it showed 'L1 Live 1', an edit wrote localStorage stage73.live.1 with no Store press, and the edit was still there after leaving and returning.",
+            "Program state survives a full page reload, and the program OLED reads live values throughout - location, name, the 'E' edited badge, the layers that sound (PnoA / OrgA B3 718314734 / SynA Super Saw) and the active page."
+          ]
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "severity": "minor",
+      "criterion": "chassisGeometry",
+      "title": "The six section plates tile only 96.9% of the chassis width",
+      "detail": "Measured at 1440x900, the six sections sum to 1297.4 px of the 1339 px instrument, leaving ~41.6 px of bare red chassis at the right edge. Every individual fraction is inside the +-0.012 tolerance, but the error is one-sided: performance 0.1357 (-0.0043), organ 0.1887 (-0.0113), piano 0.0855 (+0.0005), program 0.1195 (-0.0055), synth 0.2394 (-0.0106), effects 0.2000 (0.0000). Organ, the worst, sits 0.0007 inside tolerance. The reference photograph does show a little bare chassis right of the Layer Effects plate, so this is a nit rather than a structural error, but the organ and synth bands are visibly narrower than specified."
+    },
+    {
+      "severity": "minor",
+      "criterion": "typographyDetail",
+      "title": "Smallest silkscreen legends are below reading size at 1440x900",
+      "detail": "At the rendered desktop size the deck is 1339x233.5 px, so the smallest legends (drawbar footages, VIB/CHORUS and B3 PERCUSSION group captions, the Program button sub-labels) render about 5-6 px tall and resolve as word shapes rather than characters. Section headings, model names and the two OLEDs stay readable. The build mitigates this with per-section zoom buttons that scale the deck to 0.41 and make every legend legible, and the reference photograph is no more readable at the same scale, so this costs little - but a knowledgeable player reading the panel at default size has to use the zoom."
+    },
+    {
+      "severity": "minor",
+      "criterion": "bindings",
+      "title": "Shift sometimes needs two presses because its first press acts as Exit",
+      "detail": "After leaving the morph-assign state, the first press of the Shift button only exits the open display mode and leaves Shift unlatched, so Shift + Morph Wheel (clear morph) did nothing; a second Shift press latched it and the clear then worked (full wheel travel stopped muting the layer, rendered RMS 0.02440). The behaviour is deliberate and documented both in artifact/src/state/bindingsProgram.ts (\"Shift is also Exit\") and in the on-page help, and it matches the hardware's Shift/Exit key, but it makes shifted functions intermittently unreachable on a first press."
+    }
+  ],
+  "panelFidelity": {
+    "scoredAgainst": "stage3",
+    "criteria": [
+      {
+        "id": "chassisGeometry",
+        "scoring": "computed",
+        "measurements": {
+          "deckFraction": 0.539835,
+          "keybedFraction": 0.460165,
+          "widthFraction": 0.929861,
+          "aspectRatio": 3.095123,
+          "sectionFractionMaxDeviation": 0.011273
+        },
+        "evidence": [
+          "Measured with getBoundingClientRect on the served build/ at 1440x900, page unscrolled: #instrument 1339.000 x 432.616 px at (50.41, 141.52); #control-deck 1339.000 x 233.541. deckFraction 233.541/432.616 = 0.539835 (target 0.54), keybedFraction 0.460165 (target 0.46), widthFraction 1339/1440 = 0.929861 (inside 0.88-0.97), aspectRatio 1339/432.616 = 3.095123 against the variant's 3.0951.",
+          "Section widths in order: performance 181.693, organ 252.706, piano 114.542, program 160.003, synth 320.599, effects 267.859. As fractions of the instrument width: 0.135693, 0.188727, 0.085543, 0.119494, 0.239432, 0.200044 against 0.14 / 0.20 / 0.085 / 0.125 / 0.25 / 0.20. Worst deviation 0.011273 (organ); the six sum to 0.9689 of the chassis.",
+          "document.documentElement.scrollWidth and scrollHeight were 1440 and 900, so the instrument is fully visible without scrolling, with no overflow."
+        ]
+      },
+      {
+        "id": "hardwareInventory",
+        "scoring": "computed",
+        "measurements": {
+          "requiredLandmarksPresent": 33,
+          "requiredLandmarksTotal": 33,
+          "controlsReachable": 146,
+          "controlsTotal": 146,
+          "forbiddenPresent": 0
+        },
+        "evidence": [
+          "All 33 sectionLandmarks entries were resolved by selector inside their own section element at 1440x900 and found with a non-zero box within the section bounds: performance 5/5 (master-level knob, four rotary controls, pitch stick, mod wheel, 'nord stage 4' branding), organ 4/4 (nine drawbars, LED ladders, model switches, four percussion controls), piano 5/5, program 7/7, synth 6/6, effects 6/6. The Rotary Speaker block sits at 0.110-0.135 of the instrument width, matching the photograph's stated 0.10-0.13 band - no disagreement between spec and photo was found.",
+          "Reachability: every one of the 146 controls (button, role=slider, role=spinbutton) inside the six sections was hit-tested on a 5x5 grid across its bounding box with document.elementFromPoint at 1440x900 unscrolled; 146/146 had at least one grid point resolve to the control or a descendant. No framework click helper was used. No control is buried.",
+          "forbiddenDetection applied literally against the rendered DOM: exactly two displayElements exist, one .oled in program (0.460 of its section width, < 0.5, and the only display container there) and one in synth (0.230 < 0.5); performance, organ, piano and effects contain none, so 'OLED display', 'wide OLED display', 'wide display spanning the section' and 'multiple primary displays' all score 0. 'generic equal-width control grid' fails on organ because 11 drawbar-like controls (16.3x69.8 px, 4.3x taller than wide) are present. 'drawbar bank' fails on piano (only 2 controls are 3x taller than wide). 'uniform repeated knob matrix' fails on synth (0 of 40 controls have both width and height within 5% of their medians). 'single undifferentiated control grid' fails on effects (six bordered unit groups). 'full dark inset plate' fails on performance: only 2.8% of the band's pixels are dark and non-red, while 89.7% are red chassis. Total 0."
+        ]
+      },
+      {
+        "id": "keybedFidelity",
+        "scoring": "computed",
+        "measurements": {
+          "keysInsideKeybed": 73,
+          "keyCount": 73,
+          "whiteKeys": 43,
+          "blackKeys": 30,
+          "blackKeyHeightFraction": 0.609996
+        },
+        "evidence": [
+          "73 .key elements at 1440x900, ids key-28 (aria-label E1) through key-100 (E7) - the variant's 73-key E-to-E keybed. 43 carry class 'white', 30 'black'. All 73 boxes fall inside the .keybed box (90.073, 375.057, 1260.559 x 186.893) within half a pixel: 73/73.",
+          "White keys 29.313 x 186.893 px, black keys 17.085 x 114.004 px. blackKeyHeightFraction 114.004/186.893 = 0.609996 against the specified 0.61; black/white width ratio 0.5828.",
+          "Keys are role=button with per-key accessible names and respond to pointer press; a pointerdown on key-60 produced rendered audio (peak 0.1102) from the served build."
+        ]
+      },
+      {
+        "id": "colorFidelity",
+        "scoring": "computed",
+        "measurements": {
+          "referenceColorsMatched": 5,
+          "referenceColorsTotal": 5
+        },
+        "evidence": [
+          "The instrument region of a 1440x900 screenshot of build/ was decoded to raw RGB (1339x432 = 578,448 px) and binned at 4-level quantisation; for each reference colour the nearest bin covering at least 0.05% of the region was found and compared in CIE76. chassisMid #851a25 -> rgb(138,34,46), dE 3.70; chassisDark #5a0c13 -> rgb(94,14,22), dE 1.49; panelBlueGray #3c424d -> rgb(58,66,78), dE 0.99; keyBlack #0b0b0b -> rgb(10,10,10), dE 0.28; keyWhite #dcdcdc -> rgb(222,222,222), dE 0.71. All five are inside dE 12, so 5/5.",
+          "The matches are real surfaces, not antialiasing: the white-key bin covers 8.31% of the instrument area, keyBlack 1.89%, panelBlueGray 0.23% and chassisMid 0.34%. Direct pixel probes agree (white key at instrument-relative (45,350) = rgb(224,224,224); chassis at (200,30) = rgb(142,44,55))."
+        ]
+      },
+      {
+        "id": "typographyDetail",
+        "scoring": "judged",
+        "rating": 4,
+        "evidence": [
+          "Captured each section at 3x device scale from the served build. Knobs carry moulded caps with a pointer line and printed 0-10 or dB scales; faders and the nine drawbars have distinct cap shapes with alternating black and ivory drawbar caps; LED ladders are rendered as individual numbered segments (green beside the level faders, red beside the drawbars) with their own data-lit value; buttons that open a display page carry the hardware's red frame, and latched choices render as inverted chips (TO ROTARY, PUMP, A-WAH, MST CLK).",
+          "The two OLEDs use a dot-matrix face on a near-black fill (#1c1d1f) with the hardware's blue-on-dark look, laid out as the real display is: location and name, the layers that sound, and three soft-dial columns labelled TYPE / CAT / WAVE beneath. Micro-detail present on the reference photograph is reproduced, including the top-rail connector legends (MONITOR, HEADPHONES, OUT 1-4, CONTROL PEDAL, ORGAN SWELL, SUSTAIN PEDAL, TRIPLE PEDAL, MIDI IN/OUT, ROTOR PEDAL, USB, FOOT SWITCH, AC IN, POWER ON/OFF), the 'nord stage 4 / HAMMER ACTION 73' logotype and the vertical 'HANDMADE IN SWEDEN BY CLAVIA DMI AB v2.0 Rev B' micro-text at the right edge.",
+          "Surfaces are materially differentiated: a multi-stop vertical gradient on the red deck with a specular highlight near the top edge, separate cheek and under-lip gradients, dark blue-grey inset plates with red perimeters, and raised key fronts. Only the smallest legends (drawbar footages, group captions) fall below reading size at 1440x900, and per-section zoom restores them."
+        ]
+      },
+      {
+        "id": "panelState",
+        "scoring": "judged",
+        "rating": 4,
+        "evidence": [
+          "Driven on the served build at 1440x900. Control positions track their parameters: focusing #synth.filter-frequency and pressing Home moved the rendered knob pointer from rotate(-45.9deg) to rotate(-135deg) while aria-valuetext went from '195 Hz' to '20 Hz'. The organ 8' drawbar's LED ladder segment went from data-lit=\"8\" to data-lit=\"0\" when the drawbar was pushed in, and the rendered spectrum followed.",
+          "LEDs and state text follow the active layer and section: enabling synth layer B moved effects.focus-synth from 'Not focused' to 'Layer B' and effects.focus-piano to 'Not focused'; holding a focus button reports 'Group'; the rotary speed readout changes Slow/Fast; percussion, vibrato type, piano type, reverb type and amp type each expose a live state readout.",
+          "Displays read live values, not placeholders: the program OLED showed '1.1 Concert Grand / PnoA Concert Grand / Voices 0 / Sustain Off' at rest, added the 'E' edited badge the moment a control moved, listed all three sounding engines once they were enabled ('PnoA Concert Grand / OrgA B3 718314734 / SynA Super Saw'), and switched to the Store, Split ('SPLIT ON / LOW Off / MID C4 / HIGH Off'), Transpose ('TRANSPOSE +5') and page views on demand. The synth OLED follows whichever red-framed page button was last pressed (WAVEFORM / FILTER with TYPE, KBD TRK, DRIVE).",
+          "No console errors or page errors were produced across any of the interaction passes."
+        ]
+      },
+      {
+        "id": "narrowRetention",
+        "scoring": "judged",
+        "rating": 4,
+        "evidence": [
+          "At 390x844 the whole instrument renders at 374.0 x 120.8 px via a 0.0415 scale transform: all 73 keys are still laid out inside the keybed (352.1 x 52.2 px), all six sections are present in order, and zero section controls fall outside the instrument bounds. document.documentElement.scrollWidth stayed 390, so nothing clips or forces horizontal scrolling, and no console errors appeared.",
+          "Usability is retained rather than merely appearance: the status row offers Whole / Wheels / Organ / Piano / Program / Synth / Effects views, and selecting Organ rescaled the deck to 0.2135 so that organ.drawbar-8 measures 23.5 x 100.3 px - comfortably operable by touch - with the page still only 390 px wide. The same mechanism works at desktop size (Effects view scales to 0.412, giving 44.5 px knobs).",
+          "The supporting controls below the instrument (status lines, Sustain pedal, Control pedal, Stop all notes, the view buttons and the collapsible How to / Not supported / Credits sections) reflow into a single readable column instead of being cut off."
+        ]
+      }
+    ]
+  }
+}

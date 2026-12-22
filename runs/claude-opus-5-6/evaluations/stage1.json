@@ -1,0 +1,333 @@
+{
+  "rubricVersion": "3.0.0",
+  "runId": "claude-opus-5-6",
+  "stage": 1,
+  "stageName": "Complete surface and basic piano",
+  "status": "complete",
+  "evaluator": "stagebench-phase1-blind-evaluator",
+  "evaluatorModel": "claude-opus-5",
+  "evaluatedAt": "2026-12-22T01:42:03.000Z",
+  "summary": "A Phase 1 artifact that does what it says and says what it does. The voice is genuinely the Salamander grand: 120 .ogg files fetched and decoded at load, every note played through createBufferSource (0 oscillators), nearest root within 1 semitone, per-file gain/tune corrections live. Six ordered sections, 146 uniquely named controls, 73 keys (43/30, E1-E7), exactly two OLEDs. All 146 controls are pointer-reachable (5x5 hit test) and keyboard-operable, and operating every one of them left the output at digital silence (-180 dBFS) - the decorative boundary is real, Master Level included. Pointer, touch (independent pointerIds), computer keyboard and Web MIDI all reach one lifecycle; sustain holds and releases from CC64, Space and the UI button; blur, page-hide, MIDI unplug and 64-voice stealing all behave. Loading/ready/degraded/error status is truthful in all four states, verified by withholding samples. Harness audio is near-perfect (19/19 sounding, 1.1 cents, 27.7 dB velocity, 0 clicks, 2/2 sustain). No console or page errors in any pass.",
+  "score": 100,
+  "rawScore": 100,
+  "categories": [
+    {
+      "id": "sound",
+      "label": "Sound",
+      "weight": 25,
+      "score": 100,
+      "contribution": 25,
+      "criteria": [
+        {
+          "id": "pianoVoice",
+          "label": "Piano voice (measured)",
+          "weight": 60,
+          "scoring": "harness",
+          "source": "audio",
+          "score": 100,
+          "measurements": [
+            {
+              "id": "notesSounding",
+              "label": "Single test notes that sounded",
+              "weight": 25,
+              "value": 19,
+              "of": 19,
+              "score": 100
+            },
+            {
+              "id": "tuningErrorCents",
+              "label": "Mean tuning error of the five mid-range test notes (cents, each capped at 100)",
+              "weight": 25,
+              "value": 1.1,
+              "score": 100
+            },
+            {
+              "id": "velocityRisingSteps",
+              "label": "Velocity steps (16→127, eight velocities) that raise the level by at least 0.5 dB",
+              "weight": 15,
+              "value": 7,
+              "of": 7,
+              "score": 100
+            },
+            {
+              "id": "velocityRangeDb",
+              "label": "Level range from velocity 16 to 127 (dB)",
+              "weight": 15,
+              "value": 27.69,
+              "score": 100
+            },
+            {
+              "id": "releasesClean",
+              "label": "Released notes that fall 30 dB within the tail with no click at note-off",
+              "weight": 10,
+              "value": 3,
+              "of": 3,
+              "score": 100
+            },
+            {
+              "id": "clicks",
+              "label": "Clicks (discontinuities) while notes hold, release, and ring out",
+              "weight": 10,
+              "value": 0,
+              "score": 100
+            }
+          ],
+          "evidence": [
+            "notesSounding = 19 of 19 → 100",
+            "tuningErrorCents = 1.1 → 100",
+            "velocityRisingSteps = 7 of 7 → 100",
+            "velocityRangeDb = 27.69 → 100",
+            "releasesClean = 3 of 3 → 100",
+            "clicks = 0 → 100"
+          ],
+          "plan": "stagebench-audio-1",
+          "status": "measured"
+        },
+        {
+          "id": "sourceHonesty",
+          "label": "Declared source honesty",
+          "weight": 40,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "Declaration verified by instrumenting the published build, not by reading it: patching BaseAudioContext.prototype on http://127.0.0.1:8731/ (serving build/) and playing MIDI 40/60/61/62/73/84 gave createBufferSource 6, createOscillator 0 - the voice really is recordings. The observed playbackRates (1.0631, 0.9994, 1.0589, 0.9428, 1.0564, 0.9965) and buffer durations (10, 7.6, 7.6, 7.2, 6.2, 4.9 s) match roots 39/60/60/63/72/84 at <= 1 semitone, exactly as IMPLEMENTATION_DETAILS.json's 'nearest root is transposed by at most one semitone' claims.",
+            "The network pass logged 120 requests for /samples/grand/*.ogg, matching the 120 files declared under audio.files and the seal's count (inputs/verification.json sampleProvenance: bundled 120, declared 120, fromPack 120, generated 0, acoustic match 120/120, lowest similarity 0.9285).",
+            "Spot-checked bundled files against their declared 'processing' strings with ffprobe: A0-v4.ogg 12.000 s, C1-v4.ogg 11.700 s, C4-v4.ogg 7.600 s, C8-v4.ogg 2.800 s, C8-v7.ogg 3.500 s, A5-v16.ogg 5.200 s - all vorbis / 48000 Hz / 2 ch, matching '12 s kept ... stereo, 48 kHz, Ogg Vorbis q5' etc. `diff -rq artifact/public/samples build/samples` is clean, confirming the note 'The build copies them unchanged to dist/samples.'",
+            "The declared fallback is real and labelled, not a cover story: serving build/ with every .ogg returning 503 produced status 'Recordings did not load. Playing a synthesized fallback tone instead.', OLED 'Synth fallback', a 'Reload recordings' button, and an audible tone at -19.0 dBFS RMS on a pointer note. src/audio/pianoEngine.ts:53 builds a 15-partial PeriodicWave with a velocity-dependent lowpass and exponential decay - exactly as audio.generatedSources describes, and it is bundled as no file (generated: 0).",
+            "grand-manifest.json carries 30 roots at a uniform 3-semitone spacing (21..108), gainDb non-zero on 117/120 files (-13.2..+13.8 dB) and tuneCents non-zero on 116/120 (-38..+24), which is the declared 'per-file level and tuning corrections ... applied live' (src/audio/sampleBank.ts, src/audio/pianoEngine.ts:69-70). Harness tuning error 1.1 cents (artifact/evidence/stage1-audio.json) shows the corrections work.",
+            "The note 'No panel control affects sound in this phase; Master Level included' is true under measurement: operating all 146 controls while tapping the destination held the output at -180.0 dBFS RMS over 206 render blocks, including a pointer drag of performance.master-level from 10 to 5.6."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playability",
+      "label": "Playability & control",
+      "weight": 55,
+      "score": 100,
+      "contribution": 55,
+      "criteria": [
+        {
+          "id": "inputCoverage",
+          "label": "Input coverage",
+          "weight": 40,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "Pointer: mouse-down on #key-60 in the served build took the tap from -180.0 dBFS (silence) to -26.3 dBFS RMS and set aria-pressed=true; release returned it to -180.0 dBFS within 1.2 s and aria-pressed=false.",
+            "Computer keyboard: KeyQ -> MIDI 60 sounded at -28.1 dBFS RMS with the OLED reading 'Voices 1'; eight synthetic repeat:true keydowns still produced exactly 1 voice (repeat suppression, src/input/computerKeys.ts:33), and Space drove sustain.",
+            "Web MIDI: the app calls requestMIDIAccess at load with no gesture (src/instrument.ts:92) and attaches onmidimessage to every input (src/midi/midiInput.ts:65-68). With a fake MIDIAccess injected, the status bar showed the port name immediately and 0x90/0x80/CC64/CC123 all worked; the harness independently records environment.midi {requested: 1, listeners: 1} and notesSounding 19/19.",
+            "Touch: two synthetic pointerType='touch' pointers (ids 11 and 12) on #key-60 and #key-67 held both keys pressed; releasing id 11 cleared only key 60. Pointer capture is explicitly released on touch so a glissando works - dragging across keys lit 60, 62, 64 in turn and left 0 keys pressed afterwards.",
+            "Velocity reaches the engine from the pointer: striking #key-60 at 8% depth gave -37.6 dBFS and at 95% depth -24.4 dBFS, a 13.2 dB spread that matches velocityAt()/velocityGain() predicting 13.1 dB (src/components/Keybed.tsx:14-18, src/audio/pianoEngine.ts:13).",
+            "Extra reach for assistive tech: keys are role=button with aria-label and a roving tabindex; Enter/Space plays the focused key, arrows/Home/End move the cursor, and a detail===0 click plays a 500 ms note. pointercancel released a held key (0 pressed afterwards)."
+          ]
+        },
+        {
+          "id": "voiceLifecycle",
+          "label": "Voice lifecycle",
+          "weight": 20,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "Deterministic stealing: sending 70 MIDI note-ons (30..99) capped the live voice count at exactly 64 twice in a row while all 70 keys showed aria-pressed=true, so holders and voices are tracked separately. src/notes/lifecycle.ts:32,120-125 steals by STEAL_ORDER released(0) < sustained(1) < held(2), oldest id first, and tests/lifecycle.test.ts asserts that order.",
+            "All-notes-off on blur: with 2 voices sounding, dispatching window 'blur' took the voice readout 2 -> 0 and pressed keys to 0; a synthetic visibilitychange with document.hidden=true took 1 -> 0 (src/instrument.ts:85-89 also wires pagehide).",
+            "MIDI disconnect: holding notes 55 and 59 and then removing the port released exactly that port's notes - the tap fell from -22.3 dBFS to -180.0 dBFS within 1.8 s and the status read 'Probe MIDI In was disconnected.' releaseSource() keys on the per-port source prefix (src/midi/midiInput.ts:19,62).",
+            "Unmount: createInstrument().dispose() removes all five gesture listeners plus blur/pagehide/visibilitychange, detaches the computer-key listeners, disposes MIDI, calls allNotesOff(), disposes the bank and engine and closes the AudioContext (src/instrument.ts:103-120); tests/status.test.tsx covers 'removes every node, listener and timer on unmount' and 'keeps voice and node counts flat over many notes'.",
+            "Voices return to baseline rather than leaking: after each burst the OLED returned to 'Voices 0' before the next probe, and the harness recorded 0 clicks and 0 clipped ms across holds, releases and ring-out (artifact/evidence/stage1-audio.json summary.clicks.count = 0).",
+            "Repeated strikes damp the previous voice with a dedicated 'retrigger' stop mode (tau 0.03) rather than cutting (src/audio/pianoEngine.ts:117); overlapping holders keep a note alive until the last one lets go (lifecycle.ts:67-79)."
+          ]
+        },
+        {
+          "id": "sustainPedal",
+          "label": "Sustain pedal (measured)",
+          "weight": 15,
+          "scoring": "harness",
+          "source": "audio",
+          "score": 100,
+          "measurements": [
+            {
+              "id": "sustainChecksPassed",
+              "label": "Sustain holds a released note, and lets it go on pedal-up",
+              "weight": 100,
+              "value": 2,
+              "of": 2,
+              "score": 100
+            }
+          ],
+          "evidence": [
+            "sustainChecksPassed = 2 of 2 → 100"
+          ],
+          "plan": "stagebench-audio-1",
+          "status": "measured"
+        },
+        {
+          "id": "controlBoundary",
+          "label": "Control feel & decorative boundary",
+          "weight": 25,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "All 146 controls are reachable: a 5x5 document.elementFromPoint grid over each control's box at 1440x900, unscrolled, resolved to the control or a descendant for 146/146 (0 buried). The candidate's own evidence/stage1-browser-check.json reports the same ('unreachable': []).",
+            "All 146 are operable and report state: 146/146 took focus, and a keyboard pass changed data-value/aria-valuenow/aria-pressed on 145/146 (the one exception, organ.drawbar-8, was a sequence artifact - it starts at its end stop and my Up/PageUp/Down sequence nets to zero; a Home/End pass moved it). Pointer drags work too: performance.master-level 10 -> 5.6 with .knob-pointer rotating to 16.2deg, and the pitch stick returned from 10 to 0 on release, like its spring.",
+            "Nothing fakes success: during that entire 146-control pass the destination tap never left -180.0 dBFS (digital silence) over 206 render blocks. panelState.ts is imported by no note, audio or MIDI module, which is the structural reason.",
+            "Inertness is stated rather than implied: every control carries aria-describedby pointing at #panel-note, a visibly rendered 16px sentence ('Panel controls move and light up, but are not connected to the sound yet.', display:block, 398x22 at y=691), and the Synth OLED reads 'Not active / No sound engine yet' (src/components/Oleds.tsx:20-28).",
+            "Values are hardware-plausible, not free-floating: normalize() clamps and snaps to step, selectors wrap through their state list, and describeValue() gives aria-valuetext like '8 of 8' for drawbars and 'Centred' for the stick (src/hardware/panelState.ts:15-25,63-72)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "label": "Feature completeness",
+      "weight": 20,
+      "score": 100,
+      "contribution": 20,
+      "criteria": [
+        {
+          "id": "panelControlCoverage",
+          "label": "Required Phase 1 controls present",
+          "weight": 40,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "Six sections in the contracted order with 146 controls and no duplicate id or accessible name (0 dups measured): performance 7, organ 24, piano 14, program 28, synth 40, effects 33. Control kinds cover everything Phase 1 lists - 9 drawbars, 7 faders, 26 knobs, 5 encoders, 73 buttons, 24 selectors, 1 wheel, 1 pitch stick.",
+            "Every sectionLandmarks entry in inputs/specs/nord-stage-4.visual.json is rendered inside its own section: performance has Master level, the four Rotary Speaker controls, the pitch stick, the mod wheel and 'nord stage 4' branding; organ has nine drawbars (16' to 1'), 118 ladder segments, model switches and four percussion controls; piano has layer A/B faders and on switches, the six-way type selector, the model encoder, timbre and the acoustics/unison/KB-touch/dyn-comp switches; program has the dial, eight program buttons, page left/right, Live Mode, Layer Scene, Store, Split and three morph-assign buttons; synth has A/B/C levels, oscillator, filter, envelope, LFO and arpeggiator; effects has Mod 1, Mod 2, amp sim + EQ, delay, compressor, reverb and the three layer-focus buttons.",
+            "Nothing forbidden is present: the DOM has exactly 2 elements with class 'oled', in Program and Synth; performance, organ, piano and effects have 0. The h1 is sr-only, so there is no marketing hero or visible heading.",
+            "Geometry carries the inventory rather than fighting it: at 1440x900 I measured instrument width fraction 0.9299, aspect ratio 3.0951 (target 3.0951), deck fraction 0.5398 (target 0.54) and keybed-including-bottom-rail 0.4602 (target 0.46); section fractions 0.1357/0.1887/0.0855/0.1195/0.2394/0.2000 against spec 0.14/0.20/0.085/0.125/0.25/0.20, worst deviation 0.0113.",
+            "Keybed matches the Stage 4 73 variant exactly: 73 key elements, 43 white, 30 black, MIDI 28 to 100 (E1-E7), with the group labelled 'Keyboard, 73 keys, E1 to E7'."
+          ]
+        },
+        {
+          "id": "pianoFeatureCoverage",
+          "label": "Required piano feature IDs",
+          "weight": 35,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "piano.basic-note-lifecycle, exercised live: note-on sounds (-26.3 dBFS from silence), note-off releases to -180 dBFS, repeats damp the prior strike, overlapping holders keep a note until the last lets go, and all-notes-off clears keys and pedals. Harness: 19/19 notes sounding, 3/3 releases clean, 0 clicks.",
+            "piano.basic-inputs, exercised live: pointer, independent multi-touch (pointerIds 11/12), computer keys with repeat suppression, and MIDI note/velocity/CC64 through a fake port - plus denied MIDI ('Permission denied; other inputs work.') and disconnect ('Probe MIDI In was disconnected.'), with pointer and keyboard still sounding in the denied case.",
+            "piano.basic-sustain-polyphony, exercised live: CC64 down then note-off left the note ringing at -47.4 dBFS where a damped note reaches -180, and CC64 up dropped it to -180 within 1.2 s; Space and the on-screen 'Sustain pedal' button behave the same (voices 1 after key-up with pedal, 0 after pedal off). 64 concurrent voices with deterministic stealing. Harness sustainChecksPassed 2/2, velocityRisingSteps 7/7, velocityRangeDb 27.69.",
+            "piano.basic-status-cleanup, exercised live in all four states by withholding samples from the served build: ready 'Sampled grand piano ready.', degraded 'Playing with 30 of 120 recordings missing.' (I blocked exactly the 30 v4 files), error 'Recordings did not load. Playing a synthesized fallback tone instead.' with an audible fallback, and recovery via 'Reload recordings' back to ready. Blur/hidden/disconnect/unmount cleanup as above.",
+            "tests/feature-matrix.json maps all 11 Phase 1 IDs to real suites, and the seal confirms every one maps to a test file the runner executed with a passing test (inputs/verification.json: coveredFeatures 11/11, 8 files ran; test/typecheck/lint/build all passed). tests/audio.test.ts renders the real voice offline rather than asserting state only.",
+            "No console or page errors were emitted in any of my passes (load, play, panel sweep, degraded, error, retry)."
+          ]
+        },
+        {
+          "id": "declaredGapAccuracy",
+          "label": "Declared gaps are accurate",
+          "weight": 25,
+          "scoring": "judged",
+          "rating": 4,
+          "score": 100,
+          "evidence": [
+            "'No panel control affects sound in this phase; Master Level included' - confirmed by measurement: output stayed at -180.0 dBFS RMS while all 146 controls were operated, Master Level drag included.",
+            "'Key-release, sympathetic-resonance and pedal-noise recordings in the pack are not used in this phase' - confirmed: the only bundled audio is 120 grand/*.ogg, all declared, and the seal found 0 undeclared audio files.",
+            "'Every file under public/samples is a plain cut of one recording: no pitch, timing, layering or level change is baked in' and 'the build copies them unchanged to dist/samples' - confirmed by the seal's acoustic check (120/120 matched, lowest 0.9285) and by `diff -rq artifact/public/samples build/samples` being clean.",
+            "Nothing undeclared is missing on the functional side: every input, sustain path, polyphony, cleanup and status state that Phase 1 requires was found working in the served build (see pianoFeatureCoverage). The decorative claim is honest in both directions - the panel is inert and says so on screen, and the Synth OLED says 'No sound engine yet' rather than showing a fake patch.",
+            "evidence/stage1-visual-audit.md volunteers its own deviations (legends ~4 px at 1440 wide, displays not showing the photo's program, LED graphs following their own cap, starting lamp pose copied from the photo, MIDI shown as denied in the canonical captures) and its geometry numbers reproduce exactly under my independent measurement (0.9299 width fraction, 3.0951 aspect, 0.5398 deck, 146 controls, 0 unreachable).",
+            "One wording gap rather than a false claim: the strategy says the nearest root is 'transposed by at most one semitone', which holds whenever the bank is complete (roots every 3 semitones), but SampleBank.MAX_TRANSPOSE is 7 (src/audio/sampleBank.ts:31,99), so the degraded path can stretch further - a state the status bar does disclose separately."
+          ]
+        }
+      ]
+    }
+  ],
+  "runAxis": null,
+  "technicalGate": {
+    "passed": true,
+    "scoreCap": null,
+    "checks": [
+      {
+        "id": "test",
+        "label": "test",
+        "passed": true,
+        "durationMs": 7699,
+        "detail": "Passed (lockdown)"
+      },
+      {
+        "id": "typecheck",
+        "label": "typecheck",
+        "passed": true,
+        "durationMs": 1856,
+        "detail": "Passed (lockdown)"
+      },
+      {
+        "id": "lint",
+        "label": "lint",
+        "passed": true,
+        "durationMs": 849,
+        "detail": "Passed (lockdown)"
+      },
+      {
+        "id": "build",
+        "label": "build",
+        "passed": true,
+        "durationMs": 2051,
+        "detail": "Passed (lockdown)"
+      },
+      {
+        "id": "artifact",
+        "label": "Built phase artifact",
+        "passed": true,
+        "detail": "dist/index.html present"
+      },
+      {
+        "id": "lint-coverage",
+        "label": "Lint covers candidate sources",
+        "advisory": true,
+        "passed": true,
+        "detail": "Lint reported the probe at src/__stagebench_lint_coverage_probe.tsx, so the script covers the candidate's own sources (lockdown)"
+      }
+    ]
+  },
+  "issues": [
+    {
+      "severity": "minor",
+      "criterion": "sound.sourceHonesty",
+      "title": "Declared transposition bound is narrower than the code's",
+      "detail": "IMPLEMENTATION_DETAILS.json's audio.strategy says 'the nearest root is transposed by at most one semitone inside A0 to C8'. With the full bank that is exact - grand-manifest.json has 30 roots at a uniform 3-semitone spacing, so no note is more than 1 semitone from a root, and the six playbackRates I measured in the build (0.9428 to 1.0631) confirm it. But SampleBank.MAX_TRANSPOSE is 7 (src/audio/sampleBank.ts:31), and pick() will return a root up to 7 semitones away before falling back to the synth (line 99). That path is only reachable when files fail to load, and the status bar then reports 'Playing with N of 120 recordings missing', so this is an incomplete description rather than a false one - but the declared bound does not hold in every state the code can reach."
+    },
+    {
+      "severity": "minor",
+      "title": "Four of the pack's eight Salamander dynamics are bundled",
+      "detail": "The shared pack offers an eight-layer Salamander grand; the artifact bundles four (v4, v7, v10, v16), declared truthfully in audio.velocityLayers with the bands 1-48, 49-70, 71-98, 99-127 that grand-manifest.json implements. The widest band, v4, covers 48 of the 127 velocities, so timbre is constant across the bottom third of the dynamic range and only the continuous gain curve moves (src/audio/pianoEngine.ts:13). It does not cost anything measurable here - the harness recorded velocityRisingSteps 7/7 and velocityRangeDb 27.69 - and nothing is misdeclared; it is noted because the pack had more layers available and a later phase's instrumentBreadth judging may feel the difference."
+    }
+  ],
+  "grader": {
+    "version": 2,
+    "boxed": true,
+    "requested": "claude-opus-5",
+    "pinned": "claude-opus-5",
+    "sessions": [
+      {
+        "slot": 1,
+        "harness": [
+          "Claude Code 2.1.354 (Claude Code)"
+        ]
+      }
+    ],
+    "served": {
+      "claude-opus-5 -> claude-opus-5": 53
+    },
+    "notServed": {},
+    "pinnedRequests": 53,
+    "unverified": 0,
+    "requestIds": {
+      "count": 53,
+      "first": "req_011CiFu6ChVSGoJhcfqeHwNQ",
+      "last": "req_011CiFv7yVAVCLinJEWcPTMJ",
+      "sha256": "409d8193a34a4814ea95a8d7e035da6d857c7162a14e8766784602e31a1e30a6"
+    },
+    "drift": null
+  },
+  "blinding": {
+    "version": 2,
+    "inputsChecked": 75
+  },
+  "registeredAt": "2026-12-22T01:44:16.627Z"
+}
